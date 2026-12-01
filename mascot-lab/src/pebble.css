@@ -1,0 +1,94 @@
+/* Styles for a PebbleView host (pebble-view.ts adds the `pebble` class and the children). */
+
+.pebble {
+  display: block;
+  position: relative;
+  width: 320px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  /* Set from pebble-view.ts: the canvas size, snapped to whole device pixels per art-pixel. */
+  --pebble-size: 100%;
+  --pebble-dot: 6px;
+}
+
+.pebble-stage {
+  position: absolute;
+  inset: 0;
+  width: var(--pebble-size);
+  height: var(--pebble-size);
+  margin: auto;
+}
+
+.pebble canvas,
+.pebble-poster {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* Until the 3D render is up, the sprite stands in; afterwards the canvas takes over. */
+.pebble canvas {
+  visibility: hidden;
+}
+
+.pebble.is-live canvas {
+  visibility: visible;
+}
+
+.pebble.is-live .pebble-poster {
+  visibility: hidden;
+}
+
+/* The three loading dots sit in the strip under the ground line. Plain HTML, stepped like a
+   terminal spinner. */
+.pebble-dots {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 4.5%;
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--pebble-dot) * 2);
+}
+
+.pebble-dots[hidden] {
+  display: none;
+}
+
+.pebble-dots i {
+  width: var(--pebble-dot);
+  height: var(--pebble-dot);
+  background: var(--muted, #727376);
+  animation: pebble-dot 0.9s step-end infinite;
+}
+
+.pebble-dots i:nth-child(2) {
+  animation-delay: 0.3s;
+}
+
+.pebble-dots i:nth-child(3) {
+  animation-delay: 0.6s;
+}
+
+@keyframes pebble-dot {
+  0% {
+    background: var(--ink, #eff0f2);
+  }
+
+  33.3% {
+    background: var(--muted, #727376);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pebble-dots i {
+    animation: none;
+  }
+
+  .pebble-dots i:nth-child(2) {
+    background: var(--ink, #eff0f2);
+  }
+}

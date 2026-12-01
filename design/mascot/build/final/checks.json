@@ -1,0 +1,306 @@
+{
+  "checks": [
+    {
+      "name": "animates on screen",
+      "ok": true,
+      "detail": "30 frames in 1 s on software WebGL"
+    },
+    {
+      "name": "pauses off screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced motion shows a static frame",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "only palette colours",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "alpha is binary",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "eyes survive everywhere",
+      "ok": true,
+      "detail": "37 images"
+    },
+    {
+      "name": "default density is about 100 art-pixels",
+      "ok": true,
+      "detail": "body is 102 art-pixels tall"
+    },
+    {
+      "name": "pixelSize 8 and 10 are coarser",
+      "ok": true,
+      "detail": "63 and 51 art-pixels tall"
+    }
+  ],
+  "frameMs": 4.331111111243566,
+  "images": [
+    {
+      "name": "idle hero px5",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 40,
+      "bodyHeight": 102
+    },
+    {
+      "name": "idle hero px8",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 18,
+      "bodyHeight": 63
+    },
+    {
+      "name": "idle hero px10",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 18,
+      "bodyHeight": 51
+    },
+    {
+      "name": "loading hero px5",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 12,
+      "bodyHeight": 102
+    },
+    {
+      "name": "loading hero px8",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "bodyHeight": 64
+    },
+    {
+      "name": "loading hero px10",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "bodyHeight": 52
+    },
+    {
+      "name": "happy hero px5",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 28,
+      "bodyHeight": 116
+    },
+    {
+      "name": "happy hero px8",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 10,
+      "bodyHeight": 72
+    },
+    {
+      "name": "happy hero px10",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 10,
+      "bodyHeight": 58
+    },
+    {
+      "name": "sleeping hero px5",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 28,
+      "bodyHeight": 130
+    },
+    {
+      "name": "sleeping hero px8",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 10,
+      "bodyHeight": 83
+    },
+    {
+      "name": "sleeping hero px10",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 10,
+      "bodyHeight": 67
+    },
+    {
+      "name": "thinking hero px5",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 40,
+      "bodyHeight": 101
+    },
+    {
+      "name": "thinking hero px8",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 18,
+      "bodyHeight": 63
+    },
+    {
+      "name": "thinking hero px10",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 18,
+      "bodyHeight": 50
+    },
+    {
+      "name": "favicon-16.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 2,
+      "bodyHeight": 11
+    },
+    {
+      "name": "favicon-32.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "bodyHeight": 26
+    },
+    {
+      "name": "happy-24.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 6,
+      "bodyHeight": 16
+    },
+    {
+      "name": "happy-48.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 6,
+      "bodyHeight": 38
+    },
+    {
+      "name": "happy-64.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 6,
+      "bodyHeight": 50
+    },
+    {
+      "name": "happy-hero.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 28,
+      "bodyHeight": 116
+    },
+    {
+      "name": "idle-24.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 2,
+      "bodyHeight": 17
+    },
+    {
+      "name": "idle-48.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "bodyHeight": 34
+    },
+    {
+      "name": "idle-64.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "bodyHeight": 45
+    },
+    {
+      "name": "idle-hero.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 40,
+      "bodyHeight": 102
+    },
+    {
+      "name": "loading-24.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 4,
+      "bodyHeight": 16
+    },
+    {
+      "name": "loading-48.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 6,
+      "bodyHeight": 33
+    },
+    {
+      "name": "loading-64.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 6,
+      "bodyHeight": 44
+    },
+    {
+      "name": "loading-hero.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 12,
+      "bodyHeight": 102
+    },
+    {
+      "name": "sleeping-24.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 4,
+      "bodyHeight": 22
+    },
+    {
+      "name": "sleeping-48.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 6,
+      "bodyHeight": 44
+    },
+    {
+      "name": "sleeping-64.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 6,
+      "bodyHeight": 58
+    },
+    {
+      "name": "sleeping-hero.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 28,
+      "bodyHeight": 130
+    },
+    {
+      "name": "thinking-24.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 2,
+      "bodyHeight": 16
+    },
+    {
+      "name": "thinking-48.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "bodyHeight": 33
+    },
+    {
+      "name": "thinking-64.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "bodyHeight": 44
+    },
+    {
+      "name": "thinking-hero.png",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 40,
+      "bodyHeight": 101
+    }
+  ]
+}

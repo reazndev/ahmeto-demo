@@ -1,0 +1,57 @@
+<section class="github" aria-labelledby="github-title">
+  <h2 id="github-title">{{ copy.title | tr }}</h2>
+
+  <div
+    class="calendar"
+    (pointermove)="onPointer($event)"
+    (pointerdown)="onPointer($event)"
+    (pointerleave)="onLeave()"
+    (click)="onClick()"
+    [class.over-day]="hovered()"
+  >
+    <div class="months" aria-hidden="true">
+      @for (month of months(); track month.left) {
+        <span [style.left.px]="month.left">{{ month.label }}</span>
+      }
+    </div>
+
+    <app-pixel-canvas class="grid" [scene]="scene" [rows]="rows" [fps]="60" />
+
+    @if (hovered(); as tip) {
+      <div class="ring" [style.left.px]="tip.x" [style.top.px]="tip.y" aria-hidden="true"></div>
+      <div
+        class="tip"
+        [style.left.px]="tip.x"
+        [style.top.px]="tip.y"
+        [attr.data-align]="tip.align"
+        aria-hidden="true"
+      >
+        <span class="count">{{ tipCount() }}</span>
+        <span class="date">{{ tipDate() }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="foot">
+    <p class="meta">
+      @if (total() !== null) {
+        <span class="total">{{
+          total()!.toLocaleString(i18n.lang() === 'de' ? 'de-CH' : 'en-GB')
+        }}</span>
+        {{ copy.total | tr }}
+      } @else if (failed()) {
+        {{ copy.failed | tr }}
+      }
+    </p>
+    <a
+      class="px-btn"
+      [href]="profile"
+      target="_blank"
+      rel="noopener"
+      [attr.aria-label]="copy.profile | tr"
+    >
+      <app-pixel-logo name="github" [size]="14" />
+      {{ user }}
+    </a>
+  </div>
+</section>

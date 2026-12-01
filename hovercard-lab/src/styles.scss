@@ -1,0 +1,15 @@
+// The site's real tokens and pixel UI (read from ../src via includePaths), plus the new partial.
+@use 'styles/palette';
+@use 'styles/theme';
+@use 'styles/fonts';
+@use 'styles/pixel-ui';
+@use './styles/hover-card';
+@use './styles/text-fx';
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-mono);
+}

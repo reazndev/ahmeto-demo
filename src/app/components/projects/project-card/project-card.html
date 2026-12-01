@@ -1,0 +1,17 @@
+@let p = project();
+<a class="card" [href]="p.href" target="_blank" rel="noopener">
+  <app-pixel-canvas class="cover" [scene]="scene()" [rows]="rows() ?? (featured() ? 60 : 32)" />
+  <div class="body" appSnapToGrid>
+    <div class="title-row">
+      <h3>{{ p.title }}</h3>
+      <span class="arrow" aria-hidden="true">↗</span>
+    </div>
+    <p class="summary">{{ p.summary | tr }}</p>
+    <div class="meta">
+      <app-tag-list [tags]="p.tags" />
+      @if (p.stats; as stats) {
+        <app-project-stats [stats]="stats" />
+      }
+    </div>
+  </div>
+</a>

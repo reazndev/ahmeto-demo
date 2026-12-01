@@ -1,0 +1,62 @@
+<ul class="learning-list">
+  @for (item of visible(); track item.id) {
+    <li>
+      <div
+        class="learning-row"
+        tabindex="0"
+        [class.is-active]="state() === 'open' && activeItem()?.id === item.id"
+        (pointerenter)="onRowEnter(item, $event)"
+        (pointerleave)="onRowLeave($event)"
+        (focus)="onRowFocus(item, $event)"
+        (blur)="onRowBlur($event)"
+        (click)="onRowClick(item, $event)"
+      >
+        <span class="px-tile" [attr.title]="item.source">
+          <app-pixel-logo [name]="item.icon" [size]="20" [pixel]="1.25" />
+        </span>
+        <span class="title">{{ item.title }}</span>
+        <span class="date">{{ item.date | monthYear }}</span>
+      </div>
+    </li>
+  }
+</ul>
+
+@if (activeItem(); as item) {
+  <div
+    #preview
+    class="learning-preview"
+    [class.is-moving]="moving()"
+    [attr.data-state]="state()"
+    [style.transform]="'translate3d(' + pos().x + 'px, ' + pos().y + 'px, 0)'"
+    (pointerenter)="onPreviewEnter($event)"
+    (pointerleave)="onPreviewLeave($event)"
+  >
+    <app-hover-card>
+      <div class="morph-shell" [style.height.px]="contentHeight()">
+        <div #content class="morph-inner" [attr.data-swap]="swapTick() % 2">
+          @if (item.image) {
+            <a class="cert-link" [href]="item.image" target="_blank" rel="noopener">
+              <img class="cert-img" [src]="item.image" [alt]="item.title + ' certificate'" />
+            </a>
+          }
+          <p class="cert-summary">{{ item.summary | tr }}</p>
+          @if (item.href) {
+            <a class="cert-gh" [href]="item.href" target="_blank" rel="noopener">
+              {{ copy.github | tr }} ↗
+            </a>
+          }
+        </div>
+      </div>
+    </app-hover-card>
+  </div>
+}
+
+@if (total > 6) {
+  <button type="button" class="show-more" (click)="showAll.set(!showAll())">
+    @if (showAll()) {
+      {{ copy.fewer | tr }} <span aria-hidden="true">↑</span>
+    } @else {
+      {{ copy.all | tr }} <span aria-hidden="true">↓</span>
+    }
+  </button>
+}

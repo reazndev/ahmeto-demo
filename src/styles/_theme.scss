@@ -1,0 +1,29 @@
+// Semantic tokens: same roles as the original site, mapped onto the generated palette.
+:root {
+  --bg: var(--gray-0);      // page
+  --surface: var(--gray-1); // cards, nav
+  --line: var(--gray-2);    // borders, dividers
+  --muted: var(--gray-3);   // icons, disabled, strong borders (not for body text, 3.3:1)
+
+  --ink: var(--gray-5);     // primary text
+  --ink-dim: var(--gray-4); // secondary text (>= 7:1 on bg and surface)
+
+  --acc: var(--green);
+  --acc-alt: var(--blue);
+  --danger: var(--red);
+  --warn: var(--yellow);
+
+  // Type
+  --font-mono: 'Paper Mono', ui-monospace, monospace;
+
+  // Pixel grid: every pixel graphic snaps to this cell. A dot is --px-dot, the rest is gap.
+  --px-cell: 4px;
+  --px-dot: 3px;
+  // UI pixel: icons, button bevels and stepped corners. Twice as fine, no gaps.
+  --px-ui: 2px;
+
+  // Layout
+  // One fixed column width on every screen (200 cells), so layouts can be designed against a
+  // single size. Narrower screens shrink it to fit (see .page in app.scss).
+  --page-width: 800px;
+}

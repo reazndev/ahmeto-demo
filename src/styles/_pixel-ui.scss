@@ -1,0 +1,139 @@
+// Pixel UI: chunky, slightly 3D controls built from --px-ui steps.
+//
+// - stepped corners (clip-path), instead of a border-radius
+// - a light bevel on top and a dark one at the bottom, like a lit key
+// - a dithered sheen over the top half (checkerboard of --px-ui pixels)
+// - pressing moves the face down one pixel and flattens the bottom bevel
+//
+// Usage: <button class="px-btn">, <button class="px-btn px-btn--accent">, <span class="px-tile">.
+
+@mixin stepped-corners($p: var(--px-ui)) {
+  clip-path: polygon(
+    0 calc(#{$p} * 2),
+    #{$p} calc(#{$p} * 2),
+    #{$p} #{$p},
+    calc(#{$p} * 2) #{$p},
+    calc(#{$p} * 2) 0,
+    calc(100% - #{$p} * 2) 0,
+    calc(100% - #{$p} * 2) #{$p},
+    calc(100% - #{$p}) #{$p},
+    calc(100% - #{$p}) calc(#{$p} * 2),
+    100% calc(#{$p} * 2),
+    100% calc(100% - #{$p} * 2),
+    calc(100% - #{$p}) calc(100% - #{$p} * 2),
+    calc(100% - #{$p}) calc(100% - #{$p}),
+    calc(100% - #{$p} * 2) calc(100% - #{$p}),
+    calc(100% - #{$p} * 2) 100%,
+    calc(#{$p} * 2) 100%,
+    calc(#{$p} * 2) calc(100% - #{$p}),
+    #{$p} calc(100% - #{$p}),
+    #{$p} calc(100% - #{$p} * 2),
+    0 calc(100% - #{$p} * 2)
+  );
+}
+
+@mixin pixel-face {
+  @include stepped-corners;
+  position: relative;
+  isolation: isolate;
+  // Bevel as hard pixel rows: one highlight row on top, two shade rows at the bottom.
+  // Shades are darker versions of the face (never darker than the page), so the key reads as
+  // one lit object, not a face on a black slab.
+  background:
+    linear-gradient(var(--hl), var(--hl)) top / 100% var(--px-ui) no-repeat,
+    linear-gradient(var(--shade), var(--shade)) bottom / 100% var(--px-ui) no-repeat,
+    linear-gradient(var(--shade-soft), var(--shade-soft)) bottom var(--px-ui) left 0 / 100%
+      var(--px-ui) no-repeat,
+    var(--face);
+
+  // Dithered sheen: one 8x7 pixel tile that fades 50% -> 25% -> 12.5%. Each row's pixels sit
+  // in the gaps of the row above, so the fade reads as a smooth dither, not as stripes:
+  //   X.X.X.X. / .X.X.X.X / X.X.X.X. / .X...X.. / ...X...X / .X...... / .....X..
+  &::before {
+    content: '';
+    position: absolute;
+    top: var(--px-ui);
+    left: 0;
+    right: 0;
+    z-index: -1;
+    height: calc(var(--px-ui) * 7);
+    background: var(--sheen);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 7' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='4' y='0' width='1' height='1'/%3E%3Crect x='6' y='0' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='3' y='1' width='1' height='1'/%3E%3Crect x='5' y='1' width='1' height='1'/%3E%3Crect x='7' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='4' y='2' width='1' height='1'/%3E%3Crect x='6' y='2' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='5' y='3' width='1' height='1'/%3E%3Crect x='3' y='4' width='1' height='1'/%3E%3Crect x='7' y='4' width='1' height='1'/%3E%3Crect x='1' y='5' width='1' height='1'/%3E%3Crect x='5' y='6' width='1' height='1'/%3E%3C/svg%3E")
+      0 0 / calc(var(--px-ui) * 8) calc(var(--px-ui) * 7) repeat-x;
+    pointer-events: none;
+  }
+}
+
+// Neutral: dark surface key.
+%px-neutral {
+  --face: var(--surface);
+  --hl: color-mix(in oklch, var(--surface) 55%, var(--muted));
+  --shade: color-mix(in oklch, var(--surface) 45%, var(--bg));
+  --shade-soft: color-mix(in oklch, var(--surface) 75%, var(--bg));
+  --sheen: color-mix(in oklch, var(--surface) 80%, var(--muted));
+  --text: var(--ink);
+}
+
+.px-btn {
+  @extend %px-neutral;
+  @include pixel-face;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--px-ui) * 3);
+  // Extra bottom padding makes room for the bottom bevel. With a 16px line the key is
+  // 30px tall: a whole number of pixels, so the dither lines up with the corners.
+  padding: calc(var(--px-ui) * 3) calc(var(--px-ui) * 6) calc(var(--px-ui) * 4);
+  border: 0;
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+
+  &:hover {
+    --face: color-mix(in oklch, var(--surface) 85%, var(--muted));
+  }
+
+  // Pressed: the face drops a pixel, the top row turns to shadow and the bottom bevel goes.
+  &:active {
+    transform: translateY(var(--px-ui));
+    background:
+      linear-gradient(var(--shade-soft), var(--shade-soft)) top / 100% var(--px-ui) no-repeat,
+      var(--face);
+  }
+
+  // clip-path would cut off an outline, so focus is drawn inside.
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 var(--px-ui) var(--focus, var(--acc));
+  }
+}
+
+// Accent: the green key, for the one main action on a screen.
+.px-btn--accent {
+  --face: var(--acc);
+  --hl: color-mix(in oklch, var(--acc) 55%, white);
+  --shade: color-mix(in oklch, var(--acc) 50%, var(--bg));
+  --shade-soft: color-mix(in oklch, var(--acc) 75%, var(--bg));
+  --sheen: color-mix(in oklch, var(--acc) 82%, white);
+  --text: var(--bg);
+  --focus: var(--ink);
+
+  &:hover {
+    --face: color-mix(in oklch, var(--acc) 90%, white);
+  }
+}
+
+// A small square key that holds an icon (socials, tool icons...).
+.px-tile {
+  @extend %px-neutral;
+  @include pixel-face;
+  display: inline-grid;
+  place-items: center;
+  width: calc(var(--px-ui) * 16);
+  height: calc(var(--px-ui) * 16);
+  padding-bottom: var(--px-ui);
+  box-sizing: border-box;
+  color: var(--ink-dim);
+}

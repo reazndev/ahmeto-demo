@@ -1,0 +1,24 @@
+// Pixel assembly (shared/pixel-assembly): the region being rebuilt stays laid out, so it can be
+// measured and sampled, but invisible until its pixels have flown in. index.html starts with
+// data-assembling="page", so even the first paint is hidden.
+html[data-assembling='page'] [data-assembly-scope='page'],
+html[data-assembling='main'] [data-assembly-scope='main'] {
+  opacity: 0;
+  pointer-events: none;
+  // Safety net: show the page anyway if the script never gets there.
+  animation: assembly-failsafe 0s 6s forwards;
+}
+
+@keyframes assembly-failsafe {
+  to {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-assembling] [data-assembly-scope] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

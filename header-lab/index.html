@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Header lab</title>
+<style>
+@font-face { font-family: 'Paper Mono'; src: url('/fonts/paper-mono/PaperMono-Variable.ttf') format('truetype'); font-weight: 100 800; }
+:root {
+  --bg: #090a0c; --surface: #161719; --line: #2f3032; --muted: #7b7c7e;
+  --ink-dim: #b5b6b8; --ink: #eff0f2; --acc: #85c08d;
+  --px-ui: 2px; --font-mono: 'Paper Mono', ui-monospace, monospace; --w: 800px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-mono); font-size: 13px; }
+body.mobile { --w: 390px; }
+.lab-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.lab-bar .opt { display: flex; gap: 4px; align-items: center; }
+.lab-bar button { font: inherit; font-size: 12px; background: var(--surface); color: var(--ink-dim); border: 1px solid var(--line); padding: 3px 8px; cursor: pointer; }
+.lab-bar button.on { color: var(--ink); border-color: var(--muted); }
+.lab-bar a { color: var(--muted); margin-left: auto; }
+
+.col { position: relative; width: calc(var(--w) + 16px); max-width: 100%; margin: 40px auto; padding-inline: 8px; }
+.col::before, .col::after { content: ''; position: absolute; top: 0; bottom: 0; width: 4px;
+  background: radial-gradient(circle, var(--line) 1px, transparent 1.3px) 0 0 / 4px 4px; }
+.col::before { left: 2px; } .col::after { right: 2px; }
+.hero { padding: 36px 24px 60px; }
+.hero h1 { margin: 0 0 12px; font-size: 32px; font-weight: 500; letter-spacing: -0.02em; }
+.hero h1 b { color: var(--acc); font-weight: 500; }
+.hero p { margin: 0; color: var(--ink-dim); line-height: 1.7; max-width: 52ch; }
+
+header { display: flex; align-items: center; height: 64px; padding-inline: 24px; gap: 16px; }
+body.mobile header { padding-inline: 8px; gap: 8px; }
+.brand { color: var(--acc); text-decoration: none; margin-right: auto; white-space: nowrap; }
+.group { display: flex; align-items: center; gap: 6px; }
+body.mobile .group { gap: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+canvas { display: block; image-rendering: pixelated; flex: none; }
+.g { display: block; width: 18px; height: 18px; shape-rendering: crispEdges; flex: none; }
+
+/* ── the key: same recipe as .px-btn / .px-tile in src/styles/_pixel-ui.scss ── */
+.key {
+  --face: var(--surface);
+  --hl: color-mix(in oklch, var(--surface) 55%, var(--muted));
+  --shade: color-mix(in oklch, var(--surface) 45%, var(--bg));
+  --shade-soft: color-mix(in oklch, var(--surface) 75%, var(--bg));
+  --sheen: color-mix(in oklch, var(--surface) 80%, var(--muted));
+  position: relative; isolation: isolate;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 32px; min-width: 32px; padding: 0 10px 2px;
+  border: 0; font: inherit; font-size: 12px; color: var(--ink-dim); text-decoration: none; cursor: pointer; user-select: none;
+  clip-path: polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px));
+  background:
+    linear-gradient(var(--hl), var(--hl)) top / 100% 2px no-repeat,
+    linear-gradient(var(--shade), var(--shade)) bottom / 100% 2px no-repeat,
+    linear-gradient(var(--shade-soft), var(--shade-soft)) bottom 2px left 0 / 100% 2px no-repeat,
+    var(--face);
+}
+.key::before { content: ''; position: absolute; top: 2px; left: 0; right: 0; z-index: -1; height: 14px; background: var(--sheen);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 7' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='4' y='0' width='1' height='1'/%3E%3Crect x='6' y='0' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='3' y='1' width='1' height='1'/%3E%3Crect x='5' y='1' width='1' height='1'/%3E%3Crect x='7' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='4' y='2' width='1' height='1'/%3E%3Crect x='6' y='2' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='5' y='3' width='1' height='1'/%3E%3Crect x='3' y='4' width='1' height='1'/%3E%3Crect x='7' y='4' width='1' height='1'/%3E%3Crect x='1' y='5' width='1' height='1'/%3E%3Crect x='5' y='6' width='1' height='1'/%3E%3C/svg%3E") 0 0 / 16px 14px repeat-x; pointer-events: none; }
+.key.sq { width: 32px; padding: 0 0 2px; }
+.key .g { color: var(--muted); }
+.key:hover { --face: color-mix(in oklch, var(--surface) 85%, var(--muted)); color: var(--ink); }
+.key:hover .g { color: var(--ink-dim); }
+.key:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--acc); }
+/* current page / current language = a pressed key */
+.key.active, .key:active { transform: translateY(2px); color: var(--ink);
+  background: linear-gradient(var(--shade-soft), var(--shade-soft)) top / 100% 2px no-repeat, var(--face); }
+.key.active::before { display: none; }
+.key.active .g { color: var(--acc); }
+body.mobile .nav .lbl { display: none; }
+body.mobile .nav .key { width: 32px; padding: 0 0 2px; }
+
+/* flags: the language you're not on is dimmed */
+.lang .key canvas { transition: opacity 150ms, filter 150ms; }
+.lang .key:not(.active) canvas { opacity: .55; filter: saturate(.6); }
+.lang .key:not(.active):hover canvas { opacity: .85; filter: none; }
+/* lab option: flags in one key that flips */
+.lang.single .key:not(.active) { display: none; }
+.lang.single .key.active { transform: none; background:
+    linear-gradient(var(--hl), var(--hl)) top / 100% 2px no-repeat,
+    linear-gradient(var(--shade), var(--shade)) bottom / 100% 2px no-repeat,
+    linear-gradient(var(--shade-soft), var(--shade-soft)) bottom 2px left 0 / 100% 2px no-repeat, var(--face); }
+.lang.single .key.active::before { display: block; }
+</style>
+</head>
+<body>
+<div class="lab-bar">
+  <span class="opt">width <button data-o="w" data-v="desk" class="on">800</button><button data-o="w" data-v="mobile">390</button></span>
+  <span class="opt">german flag <button data-o="de" data-v="swiss" class="on">switzerland</button><button data-o="de" data-v="germany">germany</button></span>
+  <span class="opt">language <button data-o="lang" data-v="pair" class="on">two keys</button><button data-o="lang" data-v="single">one key, flips</button></span>
+  <a href="variants.html">all 5 variants</a>
+</div>
+
+<div class="col">
+  <header>
+    <a class="brand" href="#">ahmet.ilhan</a>
+    <nav class="group nav" aria-label="Main"></nav>
+    <div class="group socials"></div>
+    <div class="group lang" role="group" aria-label="Language"></div>
+  </header>
+  <div class="hero"><h1>Hi, I'm <b>Ahmet</b></h1><p>I'm 18 and from Aargau, Switzerland. I've been interested in computer science since middle school.</p></div>
+</div>
+
+<script type="module">
+import { LOGOS } from './logos.js';
+
+// Same shader as <app-pixel-logo>: rasterise the SVG small, snap alpha, scale up nearest-neighbour.
+function pixelLogo(name, size = 20, pixel = 1.5) {
+  const res = Math.max(4, Math.round(size / pixel));
+  const c = document.createElement('canvas');
+  c.width = c.height = res; c.style.width = c.style.height = size + 'px';
+  const img = new Image();
+  img.onload = () => {
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, res, res);
+    const d = ctx.getImageData(0, 0, res, res);
+    for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] >= 110 ? 255 : 0;
+    ctx.putImageData(d, 0, 0);
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(LOGOS[name]);
+  return c;
+}
+
+// Flags drawn cell by cell at the same 1.5px logo pixel; corner cells cut like the hero's Swiss flag.
+const FLAGS = {
+  uk: { w: 16, h: 12, at(x, y) {
+    const cx = x + .5 - 8, cy = y + .5 - 6;
+    if (Math.abs(cx) < 1 || Math.abs(cy) < 1) return '#c8102e';
+    if (Math.abs(cx) < 2 || Math.abs(cy) < 2) return '#ffffff';
+    const d1 = cy - cx * .75, d2 = cy + cx * .75;
+    if (Math.abs(d1) < .55 && cx * cy > 0 || Math.abs(d2) < .55 && cx * cy < 0) return '#c8102e';
+    if (Math.abs(d1) < 1.25 || Math.abs(d2) < 1.25) return '#ffffff';
+    return '#012169';
+  }},
+  swiss: { w: 12, h: 12, at(x, y) {
+    if ((x >= 5 && x <= 6 && y >= 2 && y <= 9) || (y >= 5 && y <= 6 && x >= 2 && x <= 9)) return '#ffffff';
+    return '#da291c';
+  }},
+  germany: { w: 16, h: 12, at(x, y) { return y < 4 ? '#2b2b2b' : y < 8 ? '#dd0000' : '#ffce00'; } },
+};
+function flag(name, pixel = 1.5) {
+  const f = FLAGS[name], c = document.createElement('canvas');
+  c.width = f.w; c.height = f.h; c.style.width = f.w * pixel + 'px'; c.style.height = f.h * pixel + 'px';
+  const ctx = c.getContext('2d');
+  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) {
+    const corner = (x === 0 || x === f.w - 1) && (y === 0 || y === f.h - 1);
+    if (corner) continue;
+    ctx.fillStyle = f.at(x, y); ctx.fillRect(x, y, 1, 1);
+  }
+  return c;
+}
+
+// home / projects have no brand logo: 1-bit pixel glyphs that go green when active.
+const G = {
+  home:     ['....#....','...###...','..##.##..','.##...##.','##.....##','.#.....#.','.#.##..#.','.#.##..#.','.#######.'],
+  projects: ['.........','###......','#..#.....','#...####.','#########','#.......#','#.......#','#.......#','#########'],
+};
+const glyph = (n) => {
+  let r = '';
+  G[n].forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') r += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }));
+  return `<svg class="g" viewBox="0 0 9 9" fill="currentColor" aria-hidden="true">${r}</svg>`;
+};
+
+const nav = document.querySelector('.nav');
+nav.innerHTML = [['home', 'home'], ['projects', 'projects']].map(([n, l], i) =>
+  `<a href="#" class="key${i ? '' : ' active'}" data-nav title="${l}">${glyph(n)}<span class="lbl">${l}</span></a>`).join('');
+
+const soc = document.querySelector('.socials');
+for (const [n, l] of [['github', 'github'], ['linkedin', 'linkedin'], ['mail', 'email']]) {
+  const a = Object.assign(document.createElement('a'), { href: '#', className: 'key sq', title: l });
+  a.append(pixelLogo(n), Object.assign(document.createElement('span'), { className: 'sr', textContent: l }));
+  soc.append(a);
+}
+
+let de = 'swiss';
+const lang = document.querySelector('.lang');
+function drawLang() {
+  const cur = lang.querySelector('.active')?.dataset.l ?? 'en';
+  lang.innerHTML = '';
+  for (const [l, f, name] of [['en', 'uk', 'English'], ['de', de, 'Deutsch']]) {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'key sq' + (l === cur ? ' active' : ''), title: name });
+    b.dataset.l = l; b.setAttribute('aria-pressed', l === cur); b.setAttribute('aria-label', name);
+    b.append(flag(f)); lang.append(b);
+  }
+}
+drawLang();
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('a, button');
+  if (!t) return;
+  if (t.dataset.o) {
+    t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t));
+    if (t.dataset.o === 'w') document.body.classList.toggle('mobile', t.dataset.v === 'mobile');
+    if (t.dataset.o === 'de') { de = t.dataset.v; drawLang(); }
+    if (t.dataset.o === 'lang') lang.classList.toggle('single', t.dataset.v === 'single');
+    return;
+  }
+  if (t.matches('[href="variants.html"]')) return;
+  e.preventDefault();
+  if (t.matches('[data-nav]')) nav.querySelectorAll('.key').forEach(k => k.classList.toggle('active', k === t));
+  if (t.dataset.l) {
+    // two keys: press the one clicked. one key: flip to the other language.
+    const next = lang.classList.contains('single') ? (t.dataset.l === 'en' ? 'de' : 'en') : t.dataset.l;
+    lang.querySelectorAll('.key').forEach(k => { const on = k.dataset.l === next; k.classList.toggle('active', on); k.setAttribute('aria-pressed', on); });
+  }
+});
+</script>
+</body>
+</html>

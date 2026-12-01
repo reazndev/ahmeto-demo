@@ -1,0 +1,11 @@
+<section class="projects" aria-labelledby="projects-title">
+  <h2 id="projects-title">{{ copy.title | tr }}</h2>
+
+  <div class="grid">
+    @for (project of projects; track project.slug; let first = $first) {
+      <app-project-card [project]="project" [featured]="first" />
+    }
+  </div>
+
+  <a class="view-all" href="https://github.com/ahmojo" target="_blank" rel="noopener">{{ copy.viewAll | tr }} <span aria-hidden="true">↗</span></a>
+</section>

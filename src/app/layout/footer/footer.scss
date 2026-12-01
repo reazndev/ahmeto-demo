@@ -1,0 +1,128 @@
+// The bonsai fills the footer and sits on the very bottom of the page (its floor is the last
+// pixel row). Links and the regrow button float over the empty sides of the scene.
+footer {
+  position: relative;
+  padding-top: 48px;
+  container-type: inline-size;
+}
+
+.content {
+  position: absolute;
+  left: 24px;
+  bottom: calc(var(--px-cell) * 4);
+  // The canvas mask makes it a stacking context that would paint over (and swallow clicks
+  // from) anything positioned before it in the DOM, so lift the overlays above it.
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 96px;
+  // One size for every footer link, socials and pages alike.
+  font-size: 13px;
+}
+
+.socials {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+.pages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  // Same row height as a social row (the icon tile), so the page links line up with
+  // github / linkedin instead of sitting on their own tighter rhythm.
+  a {
+    display: flex;
+    align-items: center;
+    height: calc(var(--px-ui) * 16);
+  }
+}
+
+a {
+  color: var(--ink-dim);
+  text-decoration: none;
+  transition: color 150ms;
+
+  &:hover {
+    color: var(--ink);
+  }
+}
+
+.regrow {
+  position: absolute;
+  z-index: 1;
+  right: 24px;
+  bottom: calc(var(--px-cell) * 4);
+}
+
+// Regular brand colours by default; muted/green tints toggled via the dev preview bar.
+.px-tile app-pixel-logo {
+  transition:
+    opacity 150ms,
+    filter 150ms;
+}
+
+:host-context([data-dev-icons='muted']) .px-tile app-pixel-logo {
+  opacity: 0.85;
+  filter: saturate(0.2);
+}
+
+:host-context([data-dev-icons='muted']) a:hover .px-tile app-pixel-logo {
+  opacity: 1;
+  filter: none;
+}
+
+:host-context([data-dev-icons='tint']) .px-tile app-pixel-logo {
+  opacity: 0.9;
+  filter: grayscale(1) sepia(1) hue-rotate(82deg) saturate(1.1) brightness(0.95);
+}
+
+:host-context([data-dev-icons='tint']) a:hover .px-tile app-pixel-logo {
+  opacity: 1;
+  filter: none;
+}
+
+a:focus-visible {
+  outline: 1px solid var(--acc);
+  outline-offset: 2px;
+}
+
+// Below ~780px the canopy (centred at 68%) reaches into the link area, so the links move
+// above the tree instead of beside it. The regrow button moves to the free bottom-left, out of
+// the bottom-right corner where the docked Pebble sprite sits on narrow windows.
+@container (max-width: 780px) {
+  .content {
+    position: relative;
+    padding: 0 24px;
+    gap: 48px;
+    // The canopy never reaches the top few rows of the (already trimmed) canvas: let the links
+    // hang into that air instead of leaving a gap above the tree.
+    margin-bottom: calc(var(--px-cell) * -6);
+  }
+
+  .regrow {
+    right: auto;
+    left: 24px;
+  }
+}
+
+@container (max-width: 480px) {
+  .content {
+    padding-inline: 16px;
+  }
+
+  .regrow {
+    left: 16px;
+  }
+}

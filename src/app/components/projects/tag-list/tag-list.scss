@@ -1,0 +1,53 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+}
+
+.tag {
+  position: relative;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+
+  &::after {
+    margin: 0 8px;
+    color: var(--line);
+    content: '·';
+  }
+
+  &:last-child::after {
+    display: none;
+  }
+}
+
+:host-context([data-dev-tags='boxed']) {
+  gap: 8px 14px;
+
+  .tag {
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    color: var(--ink-dim);
+
+    // Ports: one square on each side, sitting on the border.
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 3px;
+      height: 3px;
+      margin: -1.5px 0 0;
+      background: var(--muted);
+    }
+
+    &::before {
+      left: -2px;
+    }
+
+    &::after {
+      display: block;
+      right: -2px;
+    }
+  }
+}

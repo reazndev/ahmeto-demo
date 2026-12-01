@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  padding: 24px;
+}
+
+section {
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.65;
+
+  &:first-child {
+    border-top: 0;
+  }
+}
+
+p {
+  margin: 0 0 12px;
+  color: var(--ink);
+}
+
+.dim {
+  color: var(--ink-dim);
+  word-break: break-all;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 0;
+}

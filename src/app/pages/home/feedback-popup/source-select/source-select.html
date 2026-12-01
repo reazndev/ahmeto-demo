@@ -1,0 +1,61 @@
+<ng-template #icon let-option>
+  <span class="px-tile icon" aria-hidden="true">
+    @if (option.logo) {
+      <app-pixel-logo [name]="option.logo" [size]="16" />
+    }
+  </span>
+</ng-template>
+
+<button
+  #trigger
+  type="button"
+  class="trigger"
+  role="combobox"
+  aria-haspopup="listbox"
+  [attr.aria-controls]="id + '-list'"
+  [attr.aria-expanded]="isOpen()"
+  [attr.aria-labelledby]="labelledBy()"
+  [attr.aria-activedescendant]="isOpen() ? id + '-' + active() : null"
+  [class.open]="isOpen()"
+  (click)="toggle()"
+  (keydown)="onKeydown($event)"
+>
+  @if (selected(); as option) {
+    <ng-container *ngTemplateOutlet="icon; context: { $implicit: option }" />
+    <span class="label">{{ option.label | tr }}</span>
+  } @else {
+    <span class="label placeholder">{{ placeholder() | tr }}</span>
+  }
+  <svg class="chevron" viewBox="0 0 5 3" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="currentColor" d="M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z" />
+  </svg>
+</button>
+
+<ul
+  #list
+  popover="manual"
+  class="list"
+  role="listbox"
+  [id]="id + '-list'"
+  [attr.aria-labelledby]="labelledBy()"
+>
+  @for (option of items(); track option.value; let i = $index) {
+    <li
+      role="option"
+      [id]="id + '-' + i"
+      [attr.aria-selected]="option.value === value()"
+      [class.active]="i === active()"
+      (pointerdown)="$event.preventDefault()"
+      (pointerenter)="active.set(i)"
+      (click)="choose(i)"
+    >
+      <ng-container *ngTemplateOutlet="icon; context: { $implicit: option }" />
+      <span class="label">{{ option.label | tr }}</span>
+      @if (option.value === value()) {
+        <svg class="check" viewBox="0 0 7 5" shape-rendering="crispEdges" aria-hidden="true">
+          <path fill="currentColor" d="M6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM0 2h1v1H0zM1 3h1v1H1zM3 3h1v1H3zM2 4h1v1H2z" />
+        </svg>
+      }
+    </li>
+  }
+</ul>

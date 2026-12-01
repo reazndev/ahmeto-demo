@@ -1,0 +1,27 @@
+<footer>
+  <div class="content">
+    <ul class="socials">
+      @for (social of socials; track social.label) {
+        <li>
+          <a
+            [href]="social.href"
+            [attr.target]="social.icon === 'mail' ? null : '_blank'"
+            rel="noopener"
+          >
+            <span class="px-tile"><app-pixel-logo [name]="social.icon" /></span>
+            <span>{{ social.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+
+    <nav class="pages" [attr.aria-label]="label.pages | tr">
+      <a routerLink="/legal-notice">{{ label.legal | tr }}</a>
+      <a routerLink="/privacy">{{ label.privacy | tr }}</a>
+    </nav>
+  </div>
+
+  <button type="button" class="px-btn regrow" (click)="regrow()">↻ {{ label.regrow | tr }}</button>
+
+  <app-pixel-canvas [scene]="bonsai" [rows]="rows" />
+</footer>

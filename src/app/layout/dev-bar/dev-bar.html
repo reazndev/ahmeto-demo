@@ -1,0 +1,96 @@
+<aside class="dev-bar" aria-label="Preview options">
+  @if (!open()) {
+    <button type="button" class="px-btn toggle" aria-expanded="false" (click)="open.set(true)">
+      options <span aria-hidden="true">▸</span>
+    </button>
+  } @else {
+    <div class="panel">
+      <div class="head">
+        <button type="button" class="title-btn" aria-expanded="true" (click)="open.set(false)">
+          options <span aria-hidden="true">▾</span>
+        </button>
+        <button type="button" class="link-btn" (click)="opts.reset()">reset</button>
+      </div>
+
+      <div class="group">
+        <span class="label">icons</span>
+        <div class="row">
+          @for (c of iconChoices; track c.value) {
+            <button
+              type="button"
+              class="px-btn"
+              [class.px-btn--accent]="opts.icons() === c.value"
+              (click)="opts.icons.set(c.value)"
+            >
+              {{ c.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="label">card border</span>
+        <div class="row">
+          @for (c of borderChoices; track c.value) {
+            <button
+              type="button"
+              class="px-btn"
+              [class.px-btn--accent]="opts.cardBorder() === c.value"
+              (click)="opts.cardBorder.set(c.value)"
+            >
+              {{ c.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="label">tags</span>
+        <div class="row">
+          @for (c of tagChoices; track c.value) {
+            <button
+              type="button"
+              class="px-btn"
+              [class.px-btn--accent]="opts.tags() === c.value"
+              (click)="opts.tags.set(c.value)"
+            >
+              {{ c.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="label">top bg</span>
+        <div class="row">
+          @for (c of introBgChoices; track c.value) {
+            <button
+              type="button"
+              class="px-btn"
+              [class.px-btn--accent]="opts.introBg() === c.value"
+              (click)="opts.introBg.set(c.value)"
+            >
+              {{ c.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="label">home projects</span>
+        <div class="row">
+          @for (c of projectChoices; track c.value) {
+            <button
+              type="button"
+              class="px-btn"
+              [class.px-btn--accent]="opts.homeProjects() === c.value"
+              (click)="opts.homeProjects.set(c.value)"
+            >
+              {{ c.label }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</aside>

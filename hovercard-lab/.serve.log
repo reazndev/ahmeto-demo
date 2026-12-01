@@ -1,0 +1,159 @@
+
+Warning: This is a simple server for use in testing or debugging Angular applications
+locally. It hasn't been reviewed for security issues.
+
+Binding this server to an open connection can result in compromising your application or
+computer. Using a different host than the one passed to the "--host" flag might result in
+websocket connection issues.
+    
+❯ Building...
+✔ Building...
+Initial chunk files | Names         | Raw size
+main.js             | main          | 47.48 kB | 
+styles.css          | styles        | 22.62 kB | 
+
+                    | Initial total | 70.10 kB
+
+Application bundle generation complete. [1.952 seconds] - 2026-12-01T19:13:15.841Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  ➜  Local:   http://localhost:4310/
+  ➜  Network: http://192.168.1.25:4310/  ens785f0
+  ➜  Network: http://100.71.80.77:4310/  tailscale0
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Initial chunk files | Names         | Raw size
+main.js             | main          | 43.28 kB | 
+styles.css          | styles        | 18.54 kB | 
+
+                    | Initial total | 61.83 kB
+
+Application bundle generation complete. [0.437 seconds] - 2026-12-01T19:14:51.552Z
+
+Page reload sent to client(s).
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Initial chunk files | Names | Raw size
+main.js             | main  | 42.93 kB | 
+
+Application bundle generation complete. [0.240 seconds] - 2026-12-01T19:16:39.763Z
+
+Component update sent to client(s).
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Initial chunk files | Names         | Raw size
+main.js             | main          | 43.08 kB | 
+styles.css          | styles        | 18.75 kB | 
+
+                    | Initial total | 61.83 kB
+
+Application bundle generation complete. [0.300 seconds] - 2026-12-01T19:16:46.561Z
+
+Page reload sent to client(s).
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Initial chunk files | Names         | Raw size
+main.js             | main          | 53.65 kB | 
+styles.css          | styles        | 18.81 kB | 
+
+                    | Initial total | 72.45 kB
+
+Application bundle generation complete. [0.409 seconds] - 2026-12-01T19:17:23.251Z
+
+Page reload sent to client(s).
+7:17:33 PM [vite] (client) dependency optimized: @angular/common
+7:17:33 PM [vite] (client) optimized dependencies changed. reloading
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Initial chunk files | Names | Raw size
+main.js             | main  | 53.67 kB | 
+
+Application bundle generation complete. [0.221 seconds] - 2026-12-01T19:17:47.116Z
+
+Page reload sent to client(s).
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Initial chunk files | Names         | Raw size
+main.js             | main          | 53.67 kB | 
+styles.css          | styles        | 18.81 kB | 
+
+                    | Initial total | 72.48 kB
+
+Application bundle generation complete. [0.200 seconds] - 2026-12-01T19:18:07.185Z
+
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Initial chunk files | Names | Raw size
+main.js             | main  | 53.63 kB | 
+
+Application bundle generation complete. [0.317 seconds] - 2026-12-01T19:20:40.282Z
+
+Component update sent to client(s).
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Initial chunk files | Names         | Raw size
+main.js             | main          | 53.63 kB | 
+styles.css          | styles        | 18.86 kB | 
+
+                    | Initial total | 72.48 kB
+
+Application bundle generation complete. [0.096 seconds] - 2026-12-01T19:25:10.530Z
+
+Page reload sent to client(s).
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Initial chunk files | Names  | Raw size
+styles.css          | styles | 18.92 kB | 
+
+Application bundle generation complete. [0.090 seconds] - 2026-12-01T19:26:46.508Z
+
+Stylesheet update sent to client(s).
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Initial chunk files | Names  | Raw size
+styles.css          | styles | 18.88 kB | 
+
+Application bundle generation complete. [0.096 seconds] - 2026-12-01T19:35:18.535Z
+
+Stylesheet update sent to client(s).
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Initial chunk files | Names  | Raw size
+styles.css          | styles | 19.18 kB | 
+
+Application bundle generation complete. [0.091 seconds] - 2026-12-01T19:40:06.269Z
+
+Stylesheet update sent to client(s).
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Initial chunk files | Names  | Raw size
+styles.css          | styles | 19.18 kB | 
+
+Application bundle generation complete. [0.076 seconds] - 2026-12-01T19:41:48.048Z
+
+Stylesheet update sent to client(s).
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Initial chunk files | Names  | Raw size
+styles.css          | styles | 19.18 kB | 
+
+Application bundle generation complete. [0.076 seconds] - 2026-12-01T19:43:06.936Z
+
+Stylesheet update sent to client(s).
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Initial chunk files | Names  | Raw size
+styles.css          | styles | 19.18 kB | 
+
+Application bundle generation complete. [0.079 seconds] - 2026-12-01T19:43:29.775Z
+
+Stylesheet update sent to client(s).
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Initial chunk files | Names  | Raw size
+styles.css          | styles | 18.88 kB | 
+
+Application bundle generation complete. [0.075 seconds] - 2026-12-01T19:44:06.189Z
+
+Stylesheet update sent to client(s).

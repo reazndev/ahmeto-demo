@@ -1,0 +1,84 @@
+<div class="page">
+  <section class="about" aria-labelledby="about-title">
+    <h2 id="about-title">Who I am</h2>
+
+    <p>
+      I'm 18 and from
+      <span [appHoverCard]="aargauCard">Aargau</span>, Switzerland. I've been interested in
+      computer science since middle school, which is why I chose
+      <span [appHoverCard]="imsCard">IMS</span>, where I'm now in my third year.
+    </p>
+    <p>
+      Besides backend, I'm interested in
+      <span appTextFx="scramble">cybersecurity<app-pixel-lock /></span>: learning how systems work
+      and how to make them safer.
+    </p>
+  </section>
+
+  <div class="compare">
+    @for (b of banners; track b.name) {
+      <figure>
+        <figcaption>{{ b.name }}</figcaption>
+        <ng-container *ngTemplateOutlet="imsBody; context: { $implicit: b.kind }" />
+      </figure>
+    }
+  </div>
+
+  <p class="note">lab · hover or tap: 18 · Aargau · IMS · backend · cybersecurity · safer</p>
+</div>
+
+<ng-template #imsCard>
+  <ng-container *ngTemplateOutlet="imsBody; context: { $implicit: null }" />
+</ng-template>
+
+<ng-template #imsBody let-kind>
+  <app-hover-card tone="var(--acc)">
+    @if (kind) {
+      <lab-banner-art hcBanner [kind]="kind" />
+    }
+    <span hcMedia class="px-tile"><lab-pixel-glyph [rows]="school" /></span>
+    <span hcTitle>IMS</span>
+    <span hcBadge>year 3</span>
+    <span hcSubtitle>Informatikmittelschule</span>
+
+    <p>
+      Three years of school with a focus on software development, then a year-long internship.
+      It ends with the Informatiker EFZ and the vocational Matura.
+    </p>
+
+    <dl class="hc-stats">
+      <div>
+        <dt>year</dt>
+        <dd>
+          <app-pixel-meter [value]="years" [max]="4" label="School year 3 of 4" />
+          3 of 4
+        </dd>
+      </div>
+      <div>
+        <dt>next</dt>
+        <dd>internship</dd>
+      </div>
+    </dl>
+  </app-hover-card>
+</ng-template>
+
+<ng-template #aargauCard>
+  <app-hover-card tone="var(--acc-alt)">
+    <span hcMedia class="px-tile">
+      <lab-pixel-glyph [rows]="aargau" [colors]="aargauColors" />
+    </span>
+    <span hcTitle>Aargau</span>
+    <span hcSubtitle>canton · northern Switzerland</span>
+
+    <dl class="hc-stats">
+      <div>
+        <dt>capital</dt>
+        <dd>Aarau</dd>
+      </div>
+      <div>
+        <dt>canton since</dt>
+        <dd>1803</dd>
+      </div>
+    </dl>
+  </app-hover-card>
+</ng-template>

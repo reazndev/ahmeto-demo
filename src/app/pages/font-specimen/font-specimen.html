@@ -1,0 +1,22 @@
+<section class="buttons" aria-label="Button mockups">
+  <button type="button" class="px-btn px-btn--accent">deploy</button>
+  <button type="button" class="px-btn">view projects</button>
+  <button type="button" class="px-btn">↻ regrow</button>
+  <span class="px-tile"><app-pixel-logo name="github" /></span>
+</section>
+
+@for (font of fonts; track font) {
+  <section [style.font-family]="'\'' + font + '\', monospace'" [title]="font">
+    <p>
+      I build small, quiet tools and keep them running on a single Oracle VM. Most evenings start
+      with a terminal, a cup of tea and a list of things that broke overnight, and end with fewer of
+      them.
+    </p>
+    <div class="dim">0123456789 · 0O 1lI 5S 8B · 3.14159 · 2026-12-01 · 404 · $1,280.50</div>
+    <div class="dim">
+      {{
+        '{ } [ ] ( ) < > => -> != == === <= >= && || // /* */ # @ % ^ * ~ ` \' " ; : _ | \\ ? ! ↗ ▌'
+      }}
+    </div>
+  </section>
+}

@@ -1,0 +1,85 @@
+.dev-bar {
+  position: fixed;
+  top: 20px;
+  left: 16px;
+  z-index: 40;
+  font-family: var(--font-mono);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 196px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 92%, var(--surface));
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+}
+
+.title-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 11px;
+  color: var(--ink-dim);
+  cursor: pointer;
+  transition: color 150ms;
+
+  &:hover {
+    color: var(--ink);
+  }
+}
+
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 150ms;
+
+  &:hover {
+    color: var(--ink);
+  }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.panel .px-btn {
+  padding: calc(var(--px-ui) * 2) calc(var(--px-ui) * 4) calc(var(--px-ui) * 3);
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.toggle {
+  font-size: 11px;
+}

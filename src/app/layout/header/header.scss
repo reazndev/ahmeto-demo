@@ -1,0 +1,145 @@
+// Wordmark + three groups of pixel keys; whole-cell spacing like the pages below it.
+// Sticky over the column (the rails sit outside .page, so they stay visible beside it).
+:host {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: block;
+  background: var(--bg);
+  transition:
+    background-color 150ms,
+    backdrop-filter 150ms;
+}
+
+// Once scrolled: the page shows through, blurred, instead of a hard edge.
+:host(.stuck) {
+  background: color-mix(in oklch, var(--bg) 70%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+// The keys are the global .px-btn (styles/_pixel-ui.scss), resized here to one 32px row.
+$cell: var(--px-cell);
+$ui: var(--px-ui);
+
+header {
+  display: flex;
+  align-items: center;
+  gap: calc(#{$cell} * 4);
+  height: calc(#{$cell} * 16);
+  padding-inline: calc(#{$cell} * 6);
+  font-size: 13px;
+
+  @media (max-width: 640px) {
+    gap: calc(#{$cell} * 2);
+    padding-inline: calc(#{$cell} * 2);
+  }
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(#{$cell} * 2);
+  margin-right: auto;
+  color: var(--acc);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+// Pebble, the logo: a 24x24 pixel grid shown at exactly 1 CSS px per art-pixel, so it stays crisp.
+.logo {
+  display: block;
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+
+.keys {
+  display: flex;
+  align-items: center;
+  gap: calc(#{$ui} * 3);
+
+  @media (max-width: 640px) {
+    gap: $ui;
+  }
+}
+
+// Every key is 32px tall (the footer's .px-tile size); icon-only keys are 32px square.
+.px-btn {
+  box-sizing: border-box;
+  height: calc(#{$ui} * 16);
+  padding: 0 calc(#{$ui} * 5) $ui;
+  gap: calc(#{$ui} * 3);
+  color: var(--ink-dim);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--ink);
+  }
+
+  // The current page / language is a lit key: same height as the others, but its bottom
+  // bevel glows green. Pressing down stays the click feedback only (.px-btn:active).
+  &.active {
+    --shade: color-mix(in oklch, var(--acc) 70%, var(--bg));
+    --shade-soft: color-mix(in oklch, var(--acc) 35%, var(--surface));
+    color: var(--ink);
+  }
+}
+
+.px-btn.sq {
+  width: calc(#{$ui} * 16);
+  padding: 0 0 $ui;
+  justify-content: center;
+}
+
+.glyph {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: var(--muted);
+  shape-rendering: crispEdges;
+  transition: fill 150ms;
+
+  .px-btn:hover & {
+    fill: var(--ink-dim);
+  }
+
+  .px-btn.active & {
+    fill: var(--acc);
+  }
+}
+
+// Phones: page keys go icon-only (the label stays for screen readers).
+@media (max-width: 640px) {
+  nav .px-btn {
+    width: calc(#{$ui} * 16);
+    padding: 0 0 $ui;
+    justify-content: center;
+  }
+
+  .lbl {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+// The language you're not on is dimmed; hover brings it back.
+.lang app-pixel-flag {
+  transition:
+    opacity 150ms,
+    filter 150ms;
+}
+
+.lang .px-btn:not(.active) app-pixel-flag {
+  opacity: 0.55;
+  filter: saturate(0.6);
+}
+
+.lang .px-btn:not(.active):hover app-pixel-flag {
+  opacity: 0.85;
+  filter: none;
+}

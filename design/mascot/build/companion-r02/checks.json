@@ -1,0 +1,638 @@
+{
+  "checks": [
+    {
+      "name": "only palette colours and the four documented extras",
+      "ok": true,
+      "detail": "59 images"
+    },
+    {
+      "name": "alpha is binary",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "eyes visible in every state at every size",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no prop is cut off by the canvas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "extra colours only where documented",
+      "ok": true,
+      "detail": "hello: none · about: 10 11 · projects: none · skills: none · oss: 11 · learning: 12 13 · footer: 13"
+    },
+    {
+      "name": "starts with hello at the top of the page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "changes to about after 2.5 s",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "follows the section under the 40% line",
+      "ok": true,
+      "detail": "projects: projects, skills: skills, oss: oss, learning: learning, footer: footer"
+    },
+    {
+      "name": "a fast scroll plays one transition, to where it ended",
+      "ok": true,
+      "detail": "1 transition, state projects"
+    },
+    {
+      "name": "back at the top it stays about",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "animates, and pauses while the tab is hidden",
+      "ok": true,
+      "detail": "15 frames in 0.5 s, then 0"
+    },
+    {
+      "name": "the first scroll inside the intro changes hello to about",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "?state&from&t freezes one frame of a transition",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1280 wide: scaled, live, inside the right margin",
+      "ok": true,
+      "detail": "168px wide at x 1076, column ends at 1040"
+    },
+    {
+      "name": "390 wide: docked 64px sprite, no 3D, swaps per section",
+      "ok": true,
+      "detail": "output/sections/projects-64.png"
+    },
+    {
+      "name": "tap hides the docked sprite",
+      "ok": true,
+      "detail": "top edge at 824 of 844"
+    },
+    {
+      "name": "reduced motion: a static image per section, no 3D",
+      "ok": true,
+      "detail": "output/sections/learning-full.png"
+    }
+  ],
+  "frameMs": {
+    "full": 3.973437499953434,
+    "scaled": 2.3648437499068677,
+    "px5": 2.8953125001862645
+  },
+  "images": [
+    {
+      "name": "hello px5",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 28,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "hello px12",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 6,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "hello 64",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 6,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "hello 48",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 6,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "hello 24",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 6,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "hello 120",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 10,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "hello 84",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 6,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "about px5",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 40,
+      "edge": 0,
+      "extras": [
+        10,
+        11
+      ]
+    },
+    {
+      "name": "about px12",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "edge": 0,
+      "extras": [
+        10,
+        11
+      ]
+    },
+    {
+      "name": "about 64",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "edge": 0,
+      "extras": [
+        10,
+        11
+      ]
+    },
+    {
+      "name": "about 48",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "edge": 0,
+      "extras": [
+        10,
+        11
+      ]
+    },
+    {
+      "name": "about 24",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 2,
+      "edge": 0,
+      "extras": [
+        10,
+        11
+      ]
+    },
+    {
+      "name": "about 120",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 18,
+      "edge": 0,
+      "extras": [
+        10,
+        11
+      ]
+    },
+    {
+      "name": "about 84",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "edge": 0,
+      "extras": [
+        10,
+        11
+      ]
+    },
+    {
+      "name": "projects px5",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 40,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "projects px12",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "projects 64",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "projects 48",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "projects 24",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 2,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "projects 120",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 18,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "projects 84",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "skills px5",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 166,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "skills px12",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 40,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "skills 64",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 20,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "skills 48",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "skills 24",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 2,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "skills 120",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 50,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "skills 84",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 40,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "oss px5",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 28,
+      "edge": 0,
+      "extras": [
+        11
+      ]
+    },
+    {
+      "name": "oss px12",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 6,
+      "edge": 0,
+      "extras": [
+        11
+      ]
+    },
+    {
+      "name": "oss 64",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 6,
+      "edge": 0,
+      "extras": [
+        11
+      ]
+    },
+    {
+      "name": "oss 48",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 6,
+      "edge": 0,
+      "extras": [
+        11
+      ]
+    },
+    {
+      "name": "oss 24",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 6,
+      "edge": 0,
+      "extras": [
+        11
+      ]
+    },
+    {
+      "name": "oss 120",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 10,
+      "edge": 0,
+      "extras": [
+        11
+      ]
+    },
+    {
+      "name": "oss 84",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 6,
+      "edge": 0,
+      "extras": [
+        11
+      ]
+    },
+    {
+      "name": "learning px5",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 248,
+      "edge": 0,
+      "extras": [
+        12,
+        13
+      ]
+    },
+    {
+      "name": "learning px12",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 47,
+      "edge": 0,
+      "extras": [
+        12,
+        13
+      ]
+    },
+    {
+      "name": "learning 64",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 38,
+      "edge": 0,
+      "extras": [
+        12,
+        13
+      ]
+    },
+    {
+      "name": "learning 48",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 37,
+      "edge": 0,
+      "extras": [
+        12,
+        13
+      ]
+    },
+    {
+      "name": "learning 24",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 2,
+      "edge": 0,
+      "extras": [
+        12,
+        13
+      ]
+    },
+    {
+      "name": "learning 120",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 99,
+      "edge": 0,
+      "extras": [
+        12,
+        13
+      ]
+    },
+    {
+      "name": "learning 84",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 47,
+      "edge": 0,
+      "extras": [
+        12,
+        13
+      ]
+    },
+    {
+      "name": "footer px5",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 40,
+      "edge": 0,
+      "extras": [
+        13
+      ]
+    },
+    {
+      "name": "footer px12",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "edge": 0,
+      "extras": [
+        13
+      ]
+    },
+    {
+      "name": "footer 64",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "footer 48",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "footer 24",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 2,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "footer 120",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 18,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "footer 84",
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 8,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "film 0",
+      "film": true,
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 18,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "film 0.14",
+      "film": true,
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 18,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "film 0.3",
+      "film": true,
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 18,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "film 0.4",
+      "film": true,
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 0,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "film 0.475",
+      "film": true,
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 0,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "film 0.56",
+      "film": true,
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 9,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "film 0.66",
+      "film": true,
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 18,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "film 0.78",
+      "film": true,
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 18,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "film 0.9",
+      "film": true,
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 50,
+      "edge": 0,
+      "extras": []
+    },
+    {
+      "name": "film 1.15",
+      "film": true,
+      "offPalette": 0,
+      "softAlpha": 0,
+      "eyes": 50,
+      "edge": 0,
+      "extras": []
+    }
+  ]
+}

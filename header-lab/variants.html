@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Header lab</title>
+<style>
+@font-face { font-family: 'Paper Mono'; src: url('/fonts/paper-mono/PaperMono-Variable.ttf') format('truetype'); font-weight: 100 800; }
+:root {
+  --bg: #090a0c; --surface: #161719; --line: #2f3032; --muted: #7b7c7e;
+  --ink-dim: #b5b6b8; --ink: #eff0f2; --acc: #85c08d; --acc-1: #315837;
+  --px-cell: 4px; --px-dot: 3px; --px-ui: 2px; --font-mono: 'Paper Mono', ui-monospace, monospace;
+  --w: 800px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-mono); font-size: 13px; }
+.lab-bar { position: sticky; top: 0; z-index: 10; display: flex; gap: 12px; align-items: center; padding: 10px 16px; background: var(--bg); border-bottom: 1px solid var(--line); color: var(--ink-dim); }
+.lab-bar button { font: inherit; background: var(--surface); color: var(--ink-dim); border: 1px solid var(--line); padding: 4px 10px; cursor: pointer; }
+.lab-bar button.on { color: var(--ink); border-color: var(--muted); }
+body.mobile { --w: 390px; }
+
+.variant { margin: 40px auto 0; width: calc(var(--w) + 16px); max-width: calc(100% - 16px); }
+.variant > h2 { font-size: 15px; font-weight: 600; margin: 0 0 4px 8px; color: var(--ink); }
+.variant > p { margin: 0 0 12px 8px; color: var(--muted); font-size: 12px; max-width: 70ch; line-height: 1.5; }
+
+/* the mocked column with dotted rails */
+.col { position: relative; padding-inline: 8px; }
+.col::before, .col::after { content: ''; position: absolute; top: 0; bottom: 0; width: 4px;
+  background: radial-gradient(circle, var(--line) 1px, transparent 1.3px) 0 0 / 4px 4px; }
+.col::before { left: 2px; } .col::after { right: 2px; }
+.hero { padding: 36px 24px 40px; }
+.hero h1 { margin: 0 0 12px; font-size: 32px; font-weight: 500; letter-spacing: -0.02em; }
+.hero h1 b { color: var(--acc); font-weight: 500; }
+.hero p { margin: 0; color: var(--ink-dim); line-height: 1.7; max-width: 52ch; }
+
+header { display: flex; align-items: center; height: 64px; padding-inline: 24px; gap: 24px; }
+body.mobile header { padding-inline: 8px; gap: 12px; }
+.brand { color: var(--acc); text-decoration: none; margin-right: auto; white-space: nowrap; }
+.group { display: flex; align-items: center; }
+a, button.it { color: var(--ink-dim); text-decoration: none; font: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.g { display: block; width: 18px; height: 18px; shape-rendering: crispEdges; flex: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ───────── A · glyph + label ───────── */
+.vA .group { gap: 16px; }
+.vA .it { display: inline-flex; align-items: center; gap: 6px; transition: color 150ms; color: var(--ink-dim); }
+.vA .it .g { color: var(--muted); transition: color 150ms; }
+.vA .it:hover, .vA .it.active { color: var(--ink); }
+.vA .it:hover .g, .vA .it.active .g { color: var(--acc); }
+.vA .sep { width: 1px; height: 16px; background: var(--line); }
+.vA .lang .it { text-transform: lowercase; }
+body.mobile .vA .nav .lbl { display: none; }
+
+/* ───────── B · keys ───────── */
+.stepped { clip-path: polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px)); }
+.vB .group { gap: 6px; }
+.vB .it { --face: var(--surface); display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 2px; color: var(--ink-dim);
+  background: linear-gradient(#2a2b2e,#2a2b2e) top/100% 2px no-repeat, linear-gradient(#0f1012,#0f1012) bottom/100% 2px no-repeat, linear-gradient(#131416,#131416) bottom 2px left 0/100% 2px no-repeat, var(--face); }
+.vB .it.sq { width: 30px; padding: 0 0 2px; justify-content: center; }
+.vB .it .g { color: var(--muted); }
+.vB .it:hover { --face: #1e1f22; color: var(--ink); }
+.vB .it:hover .g { color: var(--ink-dim); }
+.vB .it.active, .vB .it:active { transform: translateY(2px); color: var(--ink);
+  background: linear-gradient(#0f1012,#0f1012) top/100% 2px no-repeat, var(--face); }
+.vB .it.active .g { color: var(--acc); }
+.vB .lang { gap: 0; }
+.vB .lang .it { width: 30px; justify-content: center; padding: 0 0 2px; text-transform: uppercase; font-size: 12px; }
+body.mobile .vB .nav .lbl { display: none; }
+body.mobile .vB .nav .it { width: 30px; padding: 0 0 2px; justify-content: center; }
+
+/* ───────── C · tiles that open ───────── */
+.vC .group { gap: 6px; }
+.vC .it { display: inline-flex; align-items: center; height: 32px; min-width: 32px; padding: 0 7px; gap: 0; background: var(--surface); color: var(--muted); overflow: hidden; transition: color 150ms, background 150ms; }
+.vC .it .lbl { max-width: 0; opacity: 0; white-space: nowrap; transition: max-width 200ms steps(6), opacity 150ms, margin 200ms steps(6); }
+.vC .it:hover, .vC .it.active { color: var(--ink); background: #1e1f22; }
+.vC .it.active .g { color: var(--acc); }
+.vC .it:hover .lbl, .vC .it.active .lbl { max-width: 90px; opacity: 1; margin-left: 6px; }
+.vC .lang .it { justify-content: center; font-size: 12px; text-transform: uppercase; }
+.vC .gap { width: 10px; }
+body.mobile .vC .gap { width: 2px; } body.mobile .vC header { gap: 6px; } body.mobile .vC .group { gap: 4px; }
+body.mobile .vC .it.active:not(:hover) .lbl { max-width: 0; opacity: 0; margin-left: 0; }
+
+/* ───────── D · status bar ───────── */
+.vD header { padding: 0; gap: 0; height: 40px; margin: 12px 0; background: var(--surface); }
+.vD .brand { padding: 0 16px; height: 100%; display: flex; align-items: center; background: var(--bg); color: var(--acc); margin-right: auto; }
+.vD .group { height: 100%; }
+.vD .seg { height: 100%; display: flex; align-items: center; border-left: 4px solid transparent;
+  border-image: radial-gradient(circle, var(--line) 1px, transparent 1.3px) 0 0 / 0 0 0 4px / 0 repeat; }
+.vD .it { height: 100%; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; color: var(--ink-dim); position: relative; }
+.vD .it .g { color: var(--muted); }
+.vD .it:hover { background: #1e1f22; color: var(--ink); }
+.vD .it.active { color: var(--ink); background: var(--bg); }
+.vD .it.active .g { color: var(--acc); }
+.vD .it.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--acc); }
+.vD .lang .it { padding: 0 9px; text-transform: lowercase; }
+body.mobile .vD .brand { padding: 0 8px; font-size: 0; } body.mobile .vD .brand::before { content: 'a.i'; font-size: 13px; }
+body.mobile .vD .it { padding: 0 8px; } body.mobile .vD .nav .lbl { display: none; }
+
+/* ───────── E · brackets (text only) ───────── */
+.vE .group { gap: 4px; }
+.vE .it { color: var(--ink-dim); white-space: nowrap; transition: color 150ms; }
+.vE .it::before, .vE .it::after { color: var(--muted); opacity: 0; transition: opacity 150ms; }
+.vE .it::before { content: '['; } .vE .it::after { content: ']'; }
+.vE .it:hover, .vE .it.active { color: var(--ink); }
+.vE .it:hover::before, .vE .it:hover::after { opacity: 1; }
+.vE .it.active::before, .vE .it.active::after { opacity: 1; color: var(--acc); }
+.vE .dot { color: var(--line); padding: 0 6px; }
+body.mobile .vE .group { gap: 0; } body.mobile .vE header { gap: 2px; } body.mobile .vE .dot { padding: 0 1px; } body.mobile .vE .brand { font-size: 0; } body.mobile .vE .brand::before { content: 'a.i'; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="lab-bar">
+  header lab · hover and click the items
+  <span style="margin-left:auto"></span>
+  <button data-w="desk" class="on">desktop 800</button>
+  <button data-w="mobile">mobile 390</button>
+</div>
+
+<main id="out"></main>
+
+<script>
+// 9×9 one-bit pixel glyphs, drawn in currentColor at 2px per pixel (--px-ui).
+const G = {
+  home:     ['....#....','...###...','..##.##..','.##...##.','##.....##','.#.....#.','.#.##..#.','.#.##..#.','.#######.'],
+  projects: ['.........','###......','#..#.....','#...####.','#########','#.......#','#.......#','#.......#','#########'],
+  github:   ['.#.....#.','.##...##.','.#######.','#########','##.###.##','#########','.#######.','..#.#.#..','.#..#..#.'],
+  linkedin: ['#########','##.######','#########','##.#...##','##.#.#.##','##.#.#.##','##.#.#.##','#########','#########'],
+  mail:     ['.........','#########','##.....##','#.#...#.#','#..#.#..#','#...#...#','#.......#','#########','.........'],
+};
+const glyph = (n) => {
+  let r = '';
+  G[n].forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') r += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }));
+  return `<svg class="g" viewBox="0 0 9 9" fill="currentColor" aria-hidden="true">${r}</svg>`;
+};
+const label = { home: 'home', projects: 'projects', github: 'github', linkedin: 'linkedin', mail: 'mail' };
+const short = { github: 'gh', linkedin: 'in', mail: 'mail' };
+const nav = ['home', 'projects'], soc = ['github', 'linkedin', 'mail'];
+
+const variants = [
+  { k: 'A', t: 'Glyph + label', d: 'Quiet text, the current header grown up. Every item is a 1-bit pixel glyph plus a lowercase label; socials are glyph-only. Hover/active: text goes to ink, glyph goes green. Lightest option.',
+    h: () => `
+      <div class="group nav">${nav.map(n => `<a href="#" class="it${n==='home'?' active':''}" data-nav>${glyph(n)}<span class="lbl">${label[n]}</span></a>`).join('')}</div>
+      <span class="sep"></span>
+      <div class="group">${soc.map(n => `<a href="#" class="it" title="${label[n]}">${glyph(n)}<span class="sr">${label[n]}</span></a>`).join('')}</div>
+      <span class="sep"></span>
+      <div class="group lang">${['en','de'].map((l,i) => `<button class="it${i?'':' active'}" data-lang>${l}</button>`).join('')}</div>` },
+  { k: 'B', t: 'Keys', d: 'Every item is a pixel key, the same as the footer "regrow" button and the feedback buttons. The current page is a pressed key. Ties the header to the controls you already have; heaviest option.',
+    h: () => `
+      <div class="group nav">${nav.map(n => `<a href="#" class="it stepped${n==='home'?' active':''}" data-nav>${glyph(n)}<span class="lbl">${label[n]}</span></a>`).join('')}</div>
+      <div class="group">${soc.map(n => `<a href="#" class="it stepped sq" title="${label[n]}">${glyph(n)}</a>`).join('')}</div>
+      <div class="group lang">${['en','de'].map((l,i) => `<button class="it stepped${i?'':' active'}" data-lang>${l}</button>`).join('')}</div>` },
+  { k: 'C', t: 'Tiles that open', d: 'Everything is an icon tile (like the skill and learning tiles). The label slides open in steps on hover, and stays open on the current page. Compact, the same on mobile and desktop.',
+    h: () => `
+      <div class="group nav">${nav.map(n => `<a href="#" class="it${n==='home'?' active':''}" data-nav>${glyph(n)}<span class="lbl">${label[n]}</span></a>`).join('')}</div>
+      <span class="gap"></span>
+      <div class="group">${soc.map(n => `<a href="#" class="it">${glyph(n)}<span class="lbl">${label[n]}</span></a>`).join('')}</div>
+      <span class="gap"></span>
+      <div class="group lang"><button class="it" data-cycle>en</button></div>` },
+  { k: 'D', t: 'Status bar', d: 'A tmux-style bar: one surface band, segments split by a column of grid dots. The current page is cut out of the bar with a green underline. Leans hardest into "a terminal you can scroll".',
+    h: () => `
+      <div class="group nav seg">${nav.map(n => `<a href="#" class="it${n==='home'?' active':''}" data-nav>${glyph(n)}<span class="lbl">${label[n]}</span></a>`).join('')}</div>
+      <div class="group seg">${soc.map(n => `<a href="#" class="it" title="${label[n]}">${glyph(n)}</a>`).join('')}</div>
+      <div class="group seg lang">${['en','de'].map((l,i) => `<button class="it${i?'':' active'}" data-lang>${l}</button>`).join('')}</div>` },
+  { k: 'E', t: 'Brackets', d: 'Text only, no icons. Every item is a word; brackets appear on hover and turn green on the current one. Most terminal-honest, but the socials become abbreviations.',
+    h: () => `
+      <div class="group nav">${nav.map(n => `<a href="#" class="it${n==='home'?' active':''}" data-nav>${label[n]}</a>`).join('')}</div>
+      <span class="dot">·</span>
+      <div class="group">${soc.map(n => `<a href="#" class="it" title="${label[n]}">${short[n]}</a>`).join('')}</div>
+      <span class="dot">·</span>
+      <div class="group lang">${['en','de'].map((l,i) => `<button class="it${i?'':' active'}" data-lang>${l}</button>`).join('')}</div>` },
+];
+
+document.getElementById('out').innerHTML = variants.map(v => `
+  <section class="variant v${v.k}">
+    <h2>${v.k} · ${v.t}</h2>
+    <p>${v.d}</p>
+    <div class="col">
+      <header><a class="brand" href="#">ahmet.ilhan</a>${v.h()}</header>
+      <div class="hero"><h1>Hi, I'm <b>Ahmet</b></h1><p>I'm 18 and from Aargau, Switzerland. I've been interested in computer science since middle school.</p></div>
+    </div>
+  </section>`).join('');
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('a, button');
+  if (!t) return;
+  if (t.closest('.lab-bar')) {
+    document.body.classList.toggle('mobile', t.dataset.w === 'mobile');
+    document.querySelectorAll('.lab-bar button').forEach(b => b.classList.toggle('on', b === t));
+    return;
+  }
+  e.preventDefault();
+  if (t.matches('[data-nav], [data-lang]')) {
+    const sel = t.matches('[data-nav]') ? '[data-nav]' : '[data-lang]';
+    t.closest('header').querySelectorAll(sel).forEach(x => x.classList.toggle('active', x === t));
+  }
+  if (t.matches('[data-cycle]')) t.textContent = t.textContent === 'en' ? 'de' : 'en';
+});
+</script>
+</body>
+</html>

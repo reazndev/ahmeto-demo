@@ -1,0 +1,136 @@
+// GitHub contribution calendar: same spacing and heading as the other home sections.
+@use '../../../../styles/pixel-ui' as ui;
+
+$cell: var(--px-cell);
+$px: var(--px-ui);
+
+:host {
+  display: block;
+}
+
+.github {
+  padding: calc(#{$cell} * 12) calc(#{$cell} * 6) calc(#{$cell} * 16);
+
+  @media (max-width: 640px) {
+    padding-inline: calc(#{$cell} * 2);
+  }
+}
+
+h2 {
+  margin: 0 0 calc(#{$cell} * 6);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: calc(#{$cell} * 7);
+  color: var(--ink);
+}
+
+// Under the grid: the count on the left, the profile key on the right.
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(#{$cell} * 4);
+  margin-top: calc(#{$cell} * 5);
+
+  .px-btn {
+    flex: none;
+    font-family: var(--font-mono);
+    text-decoration: none;
+  }
+}
+
+.meta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: calc(#{$cell} * 5);
+  color: var(--ink-dim);
+
+  .total {
+    color: var(--acc);
+  }
+}
+
+.calendar {
+  position: relative;
+
+  &.over-day {
+    cursor: pointer;
+  }
+}
+
+.months {
+  position: relative;
+  height: calc(#{$cell} * 5);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: calc(#{$cell} * 4);
+  color: var(--muted);
+
+  span {
+    position: absolute;
+    top: 0;
+    white-space: nowrap;
+  }
+}
+
+// Canvas is centred by pixel-canvas; we want it flush left with the heading.
+// One day = one solid 2×2-cell square: the mask repeats per day (3 cells), not per cell, so
+// the dots of a block merge and only the gap between days stays.
+$day: calc(#{$cell} + var(--px-dot));
+$pitch: calc(#{$cell} * 3);
+
+.grid ::ng-deep canvas {
+  margin-inline: 0;
+  mask-image:
+    linear-gradient(to right, #000 #{$day}, transparent #{$day}),
+    linear-gradient(to bottom, #000 #{$day}, transparent #{$day});
+  mask-size: $pitch $pitch;
+  mask-position: 0 0;
+}
+
+// Hover frame around the day, in the gap between it and its neighbours.
+.ring {
+  position: absolute;
+  z-index: 1;
+  width: $day;
+  height: $day;
+  outline: $px solid var(--ink);
+  outline-offset: 1px;
+  transform: translateX(calc(#{$cell} * -1));
+  pointer-events: none;
+}
+
+// Small pixel tooltip above the hovered day: the count, then the date.
+.tip {
+  @include ui.stepped-corners;
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: calc(#{$cell} * 2);
+  padding: $px calc(#{$cell} * 2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: calc(#{$cell} * 4);
+  white-space: nowrap;
+  background: var(--surface);
+  --tx: -50%;
+  transform: translate(var(--tx), calc(-100% - #{$cell} * 2));
+  pointer-events: none;
+
+  &[data-align='start'] {
+    --tx: calc(#{$cell} * -2);
+  }
+
+  &[data-align='end'] {
+    --tx: calc(-100% + #{$cell} * 2);
+  }
+
+  .count {
+    color: var(--ink);
+  }
+
+  .date {
+    color: var(--ink-dim);
+  }
+}

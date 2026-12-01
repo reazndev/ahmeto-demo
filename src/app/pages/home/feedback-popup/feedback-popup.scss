@@ -1,0 +1,270 @@
+// The rating question as the last home section, and the centred modal with the follow-up
+// questions: a big neutral pixel key (stepped corners, bevel, dithered sheen) like the hover card.
+@use '../../../../styles/pixel-ui' as ui;
+
+$cell: var(--px-cell);
+$px: var(--px-ui);
+
+:host {
+  display: block;
+}
+
+// Same spacing and heading as the other home sections.
+.feedback {
+  padding: calc(#{$cell} * 12) calc(#{$cell} * 6) calc(#{$cell} * 16);
+
+  @media (max-width: 640px) {
+    padding-inline: calc(#{$cell} * 2);
+  }
+
+  h2 {
+    margin: 0 0 calc(#{$cell} * 5);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: calc(#{$cell} * 7);
+    color: var(--ink);
+  }
+
+  .hint {
+    margin-bottom: calc(#{$cell} * 4);
+    font-size: 14px;
+    line-height: calc(#{$cell} * 6);
+  }
+}
+
+.hint {
+  margin: 0;
+  color: var(--ink-dim);
+}
+
+.rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(#{$cell} * 2);
+}
+
+// Rating keys sink into their surface (darker face); the chosen one lights its text green.
+.choice {
+  --face: var(--bg);
+  --hl: var(--line);
+  --shade: color-mix(in oklab, var(--bg) 60%, black);
+  --shade-soft: color-mix(in oklab, var(--bg) 80%, black);
+  --sheen: color-mix(in oklab, var(--bg) 75%, var(--line));
+  --text: var(--ink-dim);
+
+  .feedback & {
+    // On the page itself the key needs to stand off the background instead.
+    --face: var(--surface);
+    --hl: color-mix(in oklch, var(--surface) 55%, var(--muted));
+    --shade: color-mix(in oklch, var(--surface) 45%, var(--bg));
+    --shade-soft: color-mix(in oklch, var(--surface) 75%, var(--bg));
+    --sheen: color-mix(in oklch, var(--surface) 80%, var(--muted));
+  }
+
+  &:hover {
+    --text: var(--ink);
+  }
+
+  // The chosen rating is the green key (same colours as .px-btn--accent).
+  // Only inside the modal: on the page the rating just opens it.
+  .card &.selected {
+    --face: var(--acc);
+    --hl: color-mix(in oklch, var(--acc) 55%, white);
+    --shade: color-mix(in oklch, var(--acc) 50%, var(--bg));
+    --shade-soft: color-mix(in oklch, var(--acc) 75%, var(--bg));
+    --sheen: color-mix(in oklch, var(--acc) 82%, white);
+    --text: var(--bg);
+    --focus: var(--ink);
+
+    &:hover {
+      --face: color-mix(in oklch, var(--acc) 90%, white);
+      --text: var(--bg);
+    }
+  }
+
+  svg {
+    width: calc(#{$px} * 5);
+    height: calc(#{$px} * 4.5);
+  }
+
+  &.down svg {
+    transform: scaleY(-1);
+  }
+}
+
+// The <dialog> itself is just a transparent frame, centred by the browser; the card is the key.
+.modal {
+  box-sizing: border-box;
+  width: min(calc(#{$cell} * 120), calc(100vw - #{$cell} * 8));
+  max-width: none;
+  max-height: calc(100dvh - #{$cell} * 8);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  overflow: visible;
+  // Hard pixel drop shadow; filter because the card's clip-path would cut a box-shadow off.
+  filter: drop-shadow(0 calc(#{$px} * 2) 0 color-mix(in oklab, var(--bg) 70%, black));
+
+  &[open] {
+    animation: modal-in 150ms steps(3, end) both;
+  }
+
+  &::backdrop {
+    background: color-mix(in oklab, var(--bg, #101012) 80%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[open] {
+      animation: none;
+    }
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(#{$px} * 4));
+  }
+}
+
+.card {
+  --face: var(--surface);
+  --hl: color-mix(in oklch, var(--surface) 55%, var(--muted));
+  --shade: color-mix(in oklch, var(--surface) 45%, var(--bg));
+  --shade-soft: color-mix(in oklch, var(--surface) 75%, var(--bg));
+  --sheen: color-mix(in oklch, var(--surface) 80%, var(--muted));
+  @include ui.pixel-face;
+
+  box-sizing: border-box;
+  max-height: calc(100dvh - #{$cell} * 8);
+  overflow-y: auto;
+  padding: calc(#{$cell} * 6) calc(#{$cell} * 6) calc(#{$cell} * 6 + #{$px} * 2);
+  font-size: 13px;
+  line-height: calc(#{$cell} * 5);
+
+  h2 {
+    margin: 0 calc(#{$cell} * 6) calc(#{$cell} * 1) 0;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: calc(#{$cell} * 7);
+  }
+
+  > .hint {
+    margin-bottom: calc(#{$cell} * 5);
+  }
+
+  > form {
+    margin-top: calc(#{$cell} * 4);
+  }
+}
+
+// The heading types itself in, terminal style, whenever the rating switches.
+.typed {
+  display: inline-block;
+  animation: type-in 320ms steps(14, end) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes type-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.close {
+  position: absolute;
+  top: calc(#{$cell} * 4);
+  right: calc(#{$cell} * 4);
+  width: calc(#{$cell} * 6);
+  height: calc(#{$cell} * 6);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--ink-dim);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--ink);
+  }
+
+  &:focus-visible {
+    outline: #{$px} solid var(--acc);
+  }
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(#{$cell} * 5);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(#{$cell} * 1.5);
+
+  small {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .meta {
+    align-self: flex-end;
+  }
+}
+
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: calc(#{$cell} * 2);
+  border: #{$px} solid var(--line);
+  border-radius: 0;
+  background: var(--bg);
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+
+  &:hover {
+    border-color: var(--muted);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--acc);
+  }
+}
+
+textarea {
+  min-height: calc(#{$cell} * 24);
+  resize: vertical;
+  line-height: calc(#{$cell} * 5);
+
+  &::placeholder {
+    color: var(--muted);
+  }
+}
+
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: calc(#{$cell} * 2);
+}

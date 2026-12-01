@@ -1,0 +1,44 @@
+// Shared page container: every route renders inside this.
+.page {
+  position: relative;
+  box-sizing: border-box;
+  // Snap width AND left edge to whole cells. margin-inline: auto can put the page on a half
+  // pixel (odd leftover width), which squeezes the 3px rail dots and skews the gaps.
+  // Fixed width; on screens too narrow for it, full width minus room for the rails.
+  --w: round(down, min(var(--page-width), 100% - 4 * var(--px-cell)), var(--px-cell));
+  width: var(--w);
+  min-height: 100dvh;
+  margin-left: round(down, (100% - var(--w)) / 2, var(--px-cell));
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+
+  // Rails: one column of pixel-grid dots just outside each edge, instead of a 1px stroke.
+  // Same cell/dot as <app-pixel-canvas>, so they read as part of the page grid.
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    width: var(--px-dot);
+    background: linear-gradient(to bottom, var(--line) var(--px-dot), transparent var(--px-dot));
+    background-size: var(--px-cell) var(--px-cell);
+    // Count cells up from the bottom: the footer is snapped to the grid from there.
+    background-position: left bottom;
+    pointer-events: none;
+  }
+
+  &::before {
+    right: 100%;
+    margin-right: calc(var(--px-cell) - var(--px-dot));
+  }
+
+  // Dots sit at the start of their cell (like the canvas), so the right rail touches the edge.
+  &::after {
+    left: 100%;
+  }
+}
+
+main {
+  flex: 1;
+}

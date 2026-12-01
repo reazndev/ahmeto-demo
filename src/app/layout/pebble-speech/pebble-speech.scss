@@ -1,0 +1,117 @@
+// Pebble's speech bubble: a neutral pixel key (like the hover card) with a stepped pixel tail
+// pointing down at Pebble. Placed by pebble-speech.ts.
+@use '../../../styles/pixel-ui' as ui;
+
+$cell: var(--px-cell);
+$px: var(--px-ui);
+
+.bubble {
+  --face: var(--surface);
+  --hl: color-mix(in oklch, var(--surface) 55%, var(--muted));
+  --shade: color-mix(in oklch, var(--surface) 45%, var(--bg));
+  --shade-soft: color-mix(in oklch, var(--surface) 75%, var(--bg));
+  --sheen: color-mix(in oklch, var(--surface) 80%, var(--muted));
+
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(calc(#{$cell} * 64), calc(100vw - #{$cell} * 4));
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  // A hard pixel drop shadow; filter, because the face's clip-path would cut a box-shadow off.
+  filter: drop-shadow(0 calc(#{$px} * 2) 0 color-mix(in oklab, var(--bg) 70%, black));
+
+  &:popover-open {
+    animation: pop 160ms steps(3, end) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:popover-open {
+      animation: none;
+    }
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(#{$px} * 3)) scale(0.92);
+  }
+}
+
+.body {
+  @include ui.pixel-face;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(#{$cell} * 2);
+  padding: calc(#{$cell} * 2) calc(#{$cell} * 3) calc(#{$cell} * 2 + #{$px} * 2);
+  font-size: 13px;
+  line-height: calc(#{$cell} * 5);
+
+  p {
+    margin: 0;
+  }
+}
+
+.icon {
+  flex: none;
+  height: calc(#{$px} * 7);
+  margin-top: calc(#{$cell} * 0.5);
+  color: var(--warn);
+
+  [data-tone='danger'] & {
+    color: var(--danger);
+  }
+}
+
+// Pebble says it: the line types itself in.
+.typed {
+  animation: type-in 400ms steps(16, end) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes type-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+// Stepped tail under the bubble, continuing its bottom bevel, centred on --tail-x.
+.tail {
+  position: absolute;
+  top: 100%;
+  left: calc(var(--tail-x, 50%) - #{$px} * 3);
+  width: calc(#{$px} * 6);
+  height: calc(#{$px} * 3);
+  background: var(--shade);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 33.33%,
+    83.33% 33.33%,
+    83.33% 66.66%,
+    66.66% 66.66%,
+    66.66% 100%,
+    33.33% 100%,
+    33.33% 66.66%,
+    16.66% 66.66%,
+    16.66% 33.33%,
+    0 33.33%
+  );
+
+  [data-anchored='false'] & {
+    display: none;
+  }
+}

@@ -1,0 +1,104 @@
+<section
+  class="intro"
+  aria-labelledby="intro-title"
+  (pointermove)="wipeIntroBg($event)"
+  (pointerleave)="introBg.setPointer(null)"
+>
+  <app-pixel-canvas class="intro-bg" [scene]="introBg" [rows]="60" [fps]="60" />
+  <!-- Prose with inline effects stays in the template, one block per language. -->
+  @if (i18n.lang() === 'de') {
+    <h1 id="intro-title">Hi, ich bin <span class="name">Ahmet</span></h1>
+
+    <p>
+      Ich bin 18 und komme aus dem Aargau, Schweiz
+      <app-pixel-logo class="flag" name="swiss" [size]="15" />. Seit der Oberstufe interessiere ich mich für
+      Informatik, deshalb habe ich die <span [appHoverCard]="imsCard">IMS</span> gewählt, wo ich jetzt im dritten
+      Jahr bin.
+    </p>
+    <p>
+      Neben Backend interessiert mich
+      <span appTextFx="scramble">Cybersecurity<app-pixel-lock /></span>: verstehen, wie Systeme funktionieren und
+      wie man sie sicherer macht.
+    </p>
+  } @else {
+    <h1 id="intro-title">Hi, I'm <span class="name">Ahmet</span></h1>
+
+    <p>
+      I'm 18 and from Aargau, Switzerland
+      <app-pixel-logo class="flag" name="swiss" [size]="15" />. I've been interested in computer science since middle
+      school, which is why I chose <span [appHoverCard]="imsCard">IMS</span>, where I'm now in my third year.
+    </p>
+    <p>
+      Besides backend, I'm interested in
+      <span appTextFx="scramble">cybersecurity<app-pixel-lock /></span>: learning how systems work and how to make them
+      safer.
+    </p>
+  }
+</section>
+
+<ng-template #imsCard>
+  <app-hover-card tone="var(--acc)">
+    <app-pixel-timeline hcBanner [value]="imsYears" [max]="4" [unit]="copy.year | tr" [label]="copy.schoolYear | tr" />
+    <span hcTitle>IMS</span>
+    <span hcSubtitle>Informatikmittelschule</span>
+
+    <p>{{ copy.ims | tr }}</p>
+  </app-hover-card>
+</ng-template>
+
+<app-pixel-divider />
+
+<section class="projects" aria-labelledby="projects-title">
+  <h2 id="projects-title">{{ copy.projects | tr }}</h2>
+
+  @if (dev.homeProjects() === 'row') {
+    <div class="grid">
+      @for (project of previewProjects; track project.slug) {
+        <app-project-card [project]="project" [rows]="26" />
+      }
+    </div>
+  } @else {
+    <app-project-card [project]="featuredProject" [featured]="true" [rows]="52" />
+  }
+
+  <a class="view-all" routerLink="/projects">{{ copy.allProjects | tr }} <span aria-hidden="true">→</span></a>
+</section>
+
+<app-pixel-divider />
+
+<section class="skills" aria-labelledby="skills-title">
+  <h2 id="skills-title">{{ copy.skills | tr }}</h2>
+
+  <dl>
+    @for (group of skills; track group.key) {
+      <div class="group">
+        <dt>{{ group.label | tr }}</dt>
+        <dd>
+          <ul>
+            @for (skill of group.skills; track skill.label) {
+              <li>
+                <span class="px-tile"><app-pixel-logo [name]="skill.icon" /></span>
+                <span>{{ skill.label }}</span>
+              </li>
+            }
+          </ul>
+        </dd>
+      </div>
+    }
+  </dl>
+</section>
+
+<app-pixel-divider />
+
+<section class="learning" aria-labelledby="learning-title">
+  <h2 id="learning-title">{{ copy.learning | tr }}</h2>
+  <app-learning-list />
+</section>
+
+<app-pixel-divider />
+
+<app-github-activity />
+
+<app-pixel-divider />
+
+<app-feedback-popup />

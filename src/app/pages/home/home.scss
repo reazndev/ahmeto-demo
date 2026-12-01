@@ -1,0 +1,216 @@
+// Spacing in whole cells, like the projects page, so text blocks line up with the page grid.
+$cell: var(--px-cell);
+
+section {
+  padding-inline: calc(#{$cell} * 6);
+
+  @media (max-width: 640px) {
+    padding-inline: calc(#{$cell} * 2);
+  }
+}
+
+.intro {
+  position: relative;
+  padding-block: calc(#{$cell} * 24) calc(#{$cell} * 16);
+
+  > :not(.intro-bg) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.intro-bg {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+
+:host-context([data-dev-intro-bg='off']) .intro-bg {
+  display: none;
+}
+
+h1 {
+  margin: 0 0 calc(#{$cell} * 6);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: calc(#{$cell} * 10);
+  color: var(--ink);
+
+  .name {
+    color: var(--acc);
+  }
+}
+
+h2 {
+  margin: 0 0 calc(#{$cell} * 6);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: calc(#{$cell} * 7);
+  color: var(--ink);
+}
+
+.intro p {
+  max-width: 64ch;
+  margin: 0 0 calc(#{$cell} * 4);
+  font-size: 14px;
+  line-height: calc(#{$cell} * 6);
+  color: var(--ink-dim);
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// Pixel Swiss flag sitting inline after "Switzerland".
+.intro .flag {
+  vertical-align: -2px;
+}
+
+// Skills: fastfetch-style rows, `key  icon tiles`. The key is a mono row label, not a heading.
+.skills {
+  padding-block: calc(#{$cell} * 12) calc(#{$cell} * 16);
+}
+
+.skills dl {
+  display: grid;
+  gap: calc(#{$cell} * 6);
+  margin: 0;
+}
+
+.skills .group {
+  display: grid;
+  grid-template-columns: calc(#{$cell} * 24) 1fr;
+  gap: calc(#{$cell} * 2) calc(#{$cell} * 4);
+  align-items: start;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.skills dt {
+  // Optically centre on the first row of tiles (32px tall).
+  padding-top: calc(#{$cell} * 2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: calc(#{$cell} * 4);
+  color: var(--ink-dim);
+
+  @media (max-width: 640px) {
+    padding-top: 0;
+  }
+}
+
+.skills dd {
+  margin: 0;
+}
+
+.skills ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(#{$cell} * 3) calc(#{$cell} * 5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skills li {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(#{$cell} * 2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-dim);
+  transition: color 150ms;
+
+  .px-tile app-pixel-logo {
+    transition:
+      opacity 150ms,
+      filter 150ms;
+  }
+
+  &:hover {
+    color: var(--ink);
+  }
+}
+
+:host-context([data-dev-icons='muted']) .skills li .px-tile app-pixel-logo {
+  opacity: 0.85;
+  filter: saturate(0.2);
+}
+
+:host-context([data-dev-icons='muted']) .skills li:hover .px-tile app-pixel-logo {
+  opacity: 1;
+  filter: none;
+}
+
+:host-context([data-dev-icons='tint']) .skills li .px-tile app-pixel-logo {
+  opacity: 0.9;
+  filter: grayscale(1) sepia(1) hue-rotate(82deg) saturate(1.1) brightness(0.95);
+}
+
+:host-context([data-dev-icons='tint']) .skills li:hover .px-tile app-pixel-logo {
+  opacity: 1;
+  filter: none;
+}
+
+// Projects preview: one spotlighted full-width card on home (or 3-up preview via dev toggle).
+.projects {
+  padding-block: calc(#{$cell} * 12) calc(#{$cell} * 16);
+
+  .grid {
+    --gap: calc(#{$cell} * 4);
+    display: grid;
+    grid-template-columns: repeat(3, round(down, (100% - 2 * var(--gap)) / 3, #{$cell}));
+    justify-content: space-between;
+    row-gap: var(--gap);
+
+    @media (max-width: 640px) {
+      grid-template-columns: 100%;
+    }
+  }
+
+  .view-all {
+    display: block;
+    width: fit-content;
+    margin: calc(#{$cell} * 7) auto 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: calc(#{$cell} * 5);
+    color: var(--ink-dim);
+
+    span {
+      display: inline-block;
+      margin-left: 4px;
+      transition: transform 150ms;
+    }
+
+    &:hover {
+      color: var(--ink);
+
+      span {
+        color: var(--acc);
+        transform: translateX(2px);
+      }
+    }
+  }
+}
+
+.learning {
+  padding-block: calc(#{$cell} * 12) calc(#{$cell} * 16);
+}
+
+a {
+  color: var(--acc);
+  text-decoration: none;
+  transition: color 150ms;
+
+  &:hover {
+    color: var(--ink);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--acc);
+    outline-offset: 2px;
+  }
+}

@@ -1,0 +1,133 @@
+/* The companion pages of the lab (src/companion-lab.ts). Lab only. */
+
+/* --- ?view=companion: a mock of the real page ---------------------------------------------- */
+
+/* The real column: 800px, centred, the same on every screen; narrower windows get the full width
+   minus the rails (design/design.md). */
+.companion-view {
+  --page-width: 800px;
+}
+
+.companion-view .page {
+  width: min(var(--page-width), round(down, 100% - 4 * var(--px-cell), var(--px-cell)));
+  padding: 0;
+}
+
+.mock {
+  box-sizing: border-box;
+  padding: 48px 24px;
+}
+
+.mock h1,
+.mock h2 {
+  margin: 0 0 24px;
+  font-family: system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.mock h1 {
+  padding-top: 72px;
+  font-size: 40px;
+}
+
+.mock-text {
+  max-width: 62ch;
+  margin-bottom: 28px;
+}
+
+.mock-line {
+  display: block;
+  height: 10px;
+  margin-bottom: 12px;
+  background: var(--surface);
+}
+
+.mock-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.mock-card {
+  box-sizing: border-box;
+  min-height: 150px;
+  padding: 72px 16px 16px;
+  border: 1px solid var(--line);
+}
+
+.skills .mock-grid,
+.oss .mock-grid {
+  grid-template-columns: 1fr;
+}
+
+.skills .mock-card,
+.oss .mock-card {
+  min-height: 56px;
+  padding: 16px;
+}
+
+.skills .mock-card .mock-line:nth-child(n + 2),
+.oss .mock-card .mock-line:nth-child(n + 3) {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .mock-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The debug panel: pin a state, see what the controller decided. */
+.companion-debug {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 10;
+  max-width: 200px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 11px;
+  color: var(--ink-dim);
+}
+
+.companion-debug output {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.companion-debug div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.companion-debug button {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* On a phone the panel would cover the page it is there to show. */
+@media (max-width: 1179px) {
+  .companion-debug {
+    display: none;
+  }
+}
+
+/* --- ?view=sections: every state as a still ------------------------------------------------- */
+
+.sections-view .page {
+  width: auto;
+  max-width: 1500px;
+}
+
+.sections-view .row {
+  align-items: flex-end;
+}

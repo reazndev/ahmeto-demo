@@ -1,0 +1,63 @@
+// A stand-in for the site's page column and About section (same sizes as home.scss).
+$cell: var(--px-cell);
+
+.page {
+  --w: round(down, var(--page-width), var(--px-cell));
+  width: var(--w);
+  min-height: 100dvh;
+  margin-left: round(down, (100% - var(--w)) / 2, var(--px-cell));
+  padding-top: calc(#{$cell} * 24);
+  box-sizing: border-box;
+
+  @media (max-width: 900px) {
+    --w: round(down, 100% - 4 * var(--px-cell), var(--px-cell));
+  }
+}
+
+.about {
+  padding-inline: calc(#{$cell} * 6);
+
+  @media (max-width: 640px) {
+    padding-inline: calc(#{$cell} * 2);
+  }
+}
+
+h2 {
+  margin: 0 0 calc(#{$cell} * 6);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: calc(#{$cell} * 7);
+  color: var(--ink);
+}
+
+.about p {
+  max-width: 64ch;
+  margin: 0 0 calc(#{$cell} * 4);
+  font-size: 14px;
+  line-height: calc(#{$cell} * 6);
+  color: var(--ink-dim);
+}
+
+.note {
+  margin: calc(#{$cell} * 16) calc(#{$cell} * 6) 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+// Banner candidates side by side, rendered as static cards.
+.compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, calc(#{$cell} * 72));
+  gap: calc(#{$cell} * 8);
+  margin: calc(#{$cell} * 16) calc(#{$cell} * 6) 0;
+
+  figure {
+    margin: 0;
+  }
+
+  figcaption {
+    margin-bottom: calc(#{$cell} * 3);
+    font-size: 12px;
+    color: var(--ink-dim);
+  }
+}

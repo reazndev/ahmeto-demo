@@ -1,0 +1,15 @@
+@use 'styles/palette';
+@use 'styles/theme';
+@use 'styles/fonts';
+@use 'styles/pixel-ui';
+@use 'styles/assembly';
+@use 'styles/hover-card';
+@use 'styles/text-fx';
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-mono);
+}

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Header cursor fx lab</title>
+<style>
+  @font-face {
+    font-family: 'Paper Mono';
+    src: url('/fonts/paper-mono/PaperMono-Variable.ttf') format('truetype');
+    font-weight: 100 800;
+  }
+  :root {
+    --bg: #090a0c; --line: #2f3032; --muted: #7b7c7e; --ink-dim: #b5b6b8; --ink: #eff0f2;
+    --acc: #85c08d;
+    --px-cell: 4px; --px-dot: 3px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Paper Mono', ui-monospace, monospace; }
+
+  .bar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center;
+    padding: 12px 16px; background: #0d0e10; border-bottom: 1px solid var(--line);
+    font-size: 12px;
+  }
+  .bar button {
+    font: inherit; color: var(--ink-dim); background: transparent; border: 1px solid var(--line);
+    padding: 6px 10px; cursor: pointer;
+  }
+  .bar button[aria-pressed='true'] { color: var(--bg); background: var(--acc); border-color: var(--acc); }
+  .bar kbd { opacity: .6; margin-right: 6px; }
+  .note { width: 100%; text-align: center; color: var(--muted); min-height: 1.4em; }
+
+  .page {
+    position: relative; width: min(800px, 100% - 16px); margin: 24px auto 0;
+    border-inline: 1px dashed var(--line);
+  }
+  .intro { position: relative; padding: 96px 24px 64px; }
+  .intro > :not(canvas) { position: relative; z-index: 1; }
+  canvas {
+    position: absolute; inset: 0 0 auto; display: block;
+    image-rendering: pixelated; pointer-events: none;
+    mask-image:
+      linear-gradient(to right, #000 var(--px-dot), transparent var(--px-dot)),
+      linear-gradient(to bottom, #000 var(--px-dot), transparent var(--px-dot));
+    mask-size: var(--px-cell) var(--px-cell);
+    mask-composite: intersect;
+  }
+  h1 { margin: 0 0 24px; font-size: 32px; font-weight: 500; line-height: 40px; }
+  h1 .name { color: var(--acc); }
+  p { max-width: 64ch; margin: 0 0 16px; font-size: 14px; line-height: 24px; color: var(--ink-dim); }
+  @media (max-width: 640px) { .intro { padding-inline: 8px; } }
+</style>
+</head>
+<body>
+  <div class="bar" id="bar">
+    <div class="note" id="note"></div>
+  </div>
+
+  <div class="page">
+    <section class="intro" id="intro">
+      <canvas id="cv"></canvas>
+      <h1>Hi, I'm <span class="name">Ahmet</span></h1>
+      <p>I'm 18 and from Aargau, Switzerland. I've been interested in computer science since middle
+        school, which is why I chose IMS, where I'm now in my third year.</p>
+      <p>Besides backend, I'm interested in cybersecurity: learning how systems work and how to make
+        them safer.</p>
+    </section>
+  </div>
+
+<script type="module">
+// ---- Ported from src/app/shared/pixel (noise, bayer, hash) + intro-bg-scene.ts --------------
+const BAYER_8 = [0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
+const bayer = (x, y) => (BAYER_8[(y & 7) * 8 + (x & 7)] + 0.5) / 64;
+function hashString(v) { let h = 0x811c9dc5; for (let i = 0; i < v.length; i++) { h ^= v.charCodeAt(i); h = Math.imul(h, 0x01000193); } return h >>> 0; }
+function valueNoise(seed) {
+  const hash = (x, y) => { let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1442695041)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+  const sm = (t) => t * t * (3 - 2 * t);
+  return (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), u = sm(x - xi), v = sm(y - yi);
+    const top = hash(xi, yi) + (hash(xi + 1, yi) - hash(xi, yi)) * u;
+    const bot = hash(xi, yi + 1) + (hash(xi + 1, yi + 1) - hash(xi, yi + 1)) * u;
+    return top + (bot - top) * v; };
+}
+const smoothstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// Palette: 0 transparent, 1-2 are the scene's own tones, 3-4 are brighter accents for effects only.
+const PALETTE = [0x00000000, '#1d3421', '#315837', '#4e8356', '#75af7d'];
+const COLORS = new Uint32Array(PALETTE.map((c) => {
+  if (typeof c === 'number') return c;
+  const n = parseInt(c.slice(1), 16);
+  return (0xff << 24) | ((n & 0xff) << 16) | (n & 0xff00) | (n >> 16); // ABGR little-endian
+}));
+
+const seed = hashString('intro-bg');
+const noiseA = valueNoise(seed ^ 0x9e3779b9);
+const noiseB = valueNoise(seed ^ 0x517cc1b7);
+
+// ---- Grid state -------------------------------------------------------------------------------
+const ROWS = 60, CELL = 4;
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const intro = document.getElementById('intro');
+let cols = 1, n = 1, image, pixels;
+let base, raw, fadeArr, out, dx, dy, aux;
+
+function resize() {
+  cols = Math.max(1, Math.floor(intro.clientWidth / CELL));
+  n = cols * ROWS;
+  cv.width = cols; cv.height = ROWS;
+  cv.style.width = cols * CELL + 'px'; cv.style.height = ROWS * CELL + 'px';
+  image = ctx.createImageData(cols, ROWS);
+  pixels = new Uint32Array(image.data.buffer);
+  base = new Uint8Array(n); raw = new Float32Array(n); fadeArr = new Float32Array(n);
+  out = new Uint8Array(n); dx = new Float32Array(n); dy = new Float32Array(n); aux = new Float32Array(n);
+}
+
+/** The untouched scene: base[] = palette index 0..2, raw[] = pre-quantised value, fadeArr[] = envelope. */
+function drawBase(t) {
+  const wide = cols >= 140;
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < cols; x++) {
+    const i = y * cols + x, u = x / Math.max(1, cols - 1);
+    let reach = 21;
+    if (wide) { reach += smoothstep(0.38, 0.56, u) * 14; reach += smoothstep(0.72, 0.88, u) * (ROWS - 36); }
+    const progress = y / Math.max(1, reach);
+    if (progress >= 1) { base[i] = 0; raw[i] = 0; fadeArr[i] = 0; continue; }
+    const fade = Math.pow(1 - progress, 1.6);
+    const n1 = noiseA(x * 0.045 + t * 0.035, y * 0.075 - t * 0.018);
+    const n2 = noiseB(x * 0.11 - t * 0.02, y * 0.13 + t * 0.012);
+    const v = (n1 * 0.72 + n2 * 0.28 - 0.15) * 1.15 * fade;
+    const s = clamp(v, 0, 1) * 2, b = Math.floor(s);
+    let c = Math.min(2, b + (s - b > bayer(x, y) ? 1 : 0));
+    if (c === 0 && (x & 7) === 0 && (y & 7) === 0 && fade > 0.25 && bayer(x >> 3, y >> 3) < fade * 0.85) c = 1;
+    base[i] = c; raw[i] = v; fadeArr[i] = fade;
+  }
+}
+
+// ---- Pointer ----------------------------------------------------------------------------------
+const P = { x: -999, y: -999, vx: 0, vy: 0, inside: false, presence: 0, down: false };
+let lastMove = 0;
+intro.addEventListener('pointermove', (e) => {
+  const r = cv.getBoundingClientRect();
+  const nx = (e.clientX - r.left) / CELL, ny = (e.clientY - r.top) / CELL;
+  if (P.inside) { P.vx = nx - P.x; P.vy = ny - P.y; }
+  P.x = nx; P.y = ny; P.inside = true; lastMove = performance.now();
+  effect.move?.(nx, ny);
+});
+intro.addEventListener('pointerleave', () => { P.inside = false; });
+intro.addEventListener('pointerdown', (e) => { P.down = true; effect.click?.(P.x, P.y); });
+addEventListener('pointerup', () => { P.down = false; });
+
+/** Scatter c into out[] at a (possibly displaced) position, keeping the brighter cell. */
+function plot(x, y, c) {
+  const xi = Math.round(x), yi = Math.round(y);
+  if (xi < 0 || yi < 0 || xi >= cols || yi >= ROWS) return;
+  const j = yi * cols + xi;
+  if (c > out[j]) out[j] = c;
+}
+
+/** Ease each cell's displacement toward a target, then scatter. Shared by the "move cells" effects. */
+function displace(dt, stiffness, target) {
+  out.fill(0);
+  const k = 1 - Math.exp(-stiffness * dt);
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < cols; x++) {
+    const i = y * cols + x;
+    const [tx, ty] = target(x, y, i);
+    dx[i] += (tx - dx[i]) * k; dy[i] += (ty - dy[i]) * k;
+    if (base[i]) {
+      // Cells that travel far glow a step brighter, so the motion reads.
+      const m = Math.hypot(dx[i], dy[i]);
+      plot(x + dx[i], y + dy[i], m > 3 ? Math.min(4, base[i] + 1) : base[i]);
+    }
+  }
+}
+
+// ---- The five effects ------------------------------------------------------------------------
+const EFFECTS = [
+  {
+    key: 'magnet', label: 'Magnet',
+    note: 'Like poles: cells shove out of a ring around the cursor and spring back. Faster cursor, bigger push.',
+    step(dt) {
+      const R = 16 + Math.min(10, Math.hypot(P.vx, P.vy) * 2);
+      displace(dt, 9, (x, y) => {
+        if (!P.inside) return [0, 0];
+        const ox = x - P.x, oy = (y - P.y) * 1.0, d = Math.hypot(ox, oy);
+        if (d >= R || d < 0.001) return [0, 0];
+        const f = Math.pow(1 - d / R, 1.6) * R * 0.75;
+        return [(ox / d) * f, (oy / d) * f];
+      });
+    },
+  },
+  {
+    key: 'vortex', label: 'Vortex',
+    note: 'A tiny whirlpool: cells near the cursor orbit and get sucked in a little. Hold click to spin harder.',
+    step(dt) {
+      const R = 22, spin = P.down ? 4 : 2.2;
+      displace(dt, 6, (x, y) => {
+        if (!P.inside) return [0, 0];
+        const ox = x - P.x, oy = y - P.y, d = Math.hypot(ox, oy);
+        if (d >= R) return [0, 0];
+        const w = Math.pow(1 - d / R, 2);
+        const a = w * spin, pull = 1 - w * 0.45;
+        const c = Math.cos(a), s = Math.sin(a);
+        const nx = (ox * c - oy * s) * pull, ny = (ox * s + oy * c) * pull;
+        return [nx - ox, ny - oy];
+      });
+    },
+  },
+  {
+    key: 'ripple', label: 'Ripple',
+    note: 'Moving drops pebbles in the pond: rings run outward and light the dither as they pass. Click for a big splash.',
+    rings: [], lastX: -999, lastY: -999,
+    move(x, y) {
+      if (Math.hypot(x - this.lastX, y - this.lastY) > 7) { this.rings.push({ x, y, age: 0, amp: 0.6 }); this.lastX = x; this.lastY = y; }
+    },
+    click(x, y) { this.rings.push({ x, y, age: 0, amp: 1.4 }); },
+    step(dt) {
+      const SPEED = 38, W = 2.2, LIFE = 1.6;
+      for (const r of this.rings) r.age += dt;
+      this.rings = this.rings.filter((r) => r.age < LIFE * r.amp + 0.4).slice(-24);
+      out.fill(0);
+      for (let y = 0; y < ROWS; y++) for (let x = 0; x < cols; x++) {
+        const i = y * cols + x;
+        let boost = 0, push = 0, pxv = 0, pyv = 0;
+        for (const r of this.rings) {
+          const ox = x - r.x, oy = y - r.y, d = Math.hypot(ox, oy);
+          const band = 1 - Math.abs(d - r.age * SPEED) / W;
+          if (band <= 0) continue;
+          const life = Math.max(0, 1 - r.age / (LIFE * r.amp));
+          const b = band * life * r.amp;
+          boost += b;
+          if (d > 0.01) { pxv += (ox / d) * b; pyv += (oy / d) * b; push += b; }
+        }
+        if (!boost) { if (base[i]) plot(x, y, base[i]); continue; }
+        // The ring lifts the value under it: empty cells inside the envelope light up via the dither.
+        const v = raw[i] + boost * 0.9 * Math.max(0.35, fadeArr[i]);
+        const s = clamp(v, 0, 1) * 4, b = Math.floor(s);
+        const c = Math.max(base[i], Math.min(4, b + (s - b > bayer(x, y) ? 1 : 0)));
+        plot(x + pxv * 0.8, y + pyv * 0.8, c);
+      }
+    },
+  },
+  {
+    key: 'lamp', label: 'Lamp',
+    note: 'A torch over the texture: under the cursor the same noise shows in two brighter tones, with a dithered falloff.',
+    step(dt) {
+      const R = 20;
+      P.presence += ((P.inside ? 1 : 0) - P.presence) * (1 - Math.exp(-8 * dt));
+      out.fill(0);
+      for (let y = 0; y < ROWS; y++) for (let x = 0; x < cols; x++) {
+        const i = y * cols + x;
+        const d = Math.hypot(x - P.x, (y - P.y) * 1.15);
+        const L = d < R ? Math.pow(1 - d / R, 1.3) * P.presence : 0;
+        if (L <= 0 || fadeArr[i] <= 0) { out[i] = base[i]; continue; }
+        // Expand the tonal range from 2 to 4 steps under the light.
+        const v = raw[i] * (1 + L * 2.6) + L * 0.28;
+        const s = clamp(v, 0, 1) * (2 + 2 * L), b = Math.floor(s);
+        let c = Math.min(4, b + (s - b > bayer(x, y) ? 1 : 0));
+        if (base[i] === 1 && c < 1) c = 1; // keep the coordinate dots
+        out[i] = c;
+      }
+    },
+  },
+  {
+    key: 'wipe', label: 'Wipe',
+    note: 'Fogged glass: the cursor wipes the pixels away, and they grow back in Bayer order over ~2s.',
+    step(dt) {
+      // Feathered brush: fully clear inside CORE, then a long smooth falloff out to R. A partial
+      // erase value clears only the cells whose Bayer threshold is below it, so the falloff turns
+      // into a dithered, thinning edge instead of a hard circle. A little noise wobbles the rim.
+      const CORE = 2, R = 18;
+      out.fill(0);
+      for (let y = 0; y < ROWS; y++) for (let x = 0; x < cols; x++) {
+        const i = y * cols + x;
+        let brushed = false;
+        if (P.inside) {
+          const d = Math.hypot(x - P.x, (y - P.y) * 1.1) + (noiseB(x * 0.35, y * 0.35) - 0.5) * 4;
+          if (d < R) {
+            const f = 1 - smoothstep(CORE, R, d);
+            aux[i] = Math.max(aux[i], f * f);
+            brushed = true;
+          }
+        }
+        aux[i] = Math.max(0, aux[i] - dt * 0.45);
+        const e = aux[i];
+        // Fresh wipe: cleared. Regrowing: cells come back when e drops below their Bayer threshold,
+        // and (only once the brush has moved on) the regrowth front glints one step brighter.
+        if (!base[i] || e > bayer(x, y)) continue;
+        out[i] = !brushed && e > 0.02 && e > bayer(x, y) - 0.12 ? Math.min(4, base[i] + 1) : base[i];
+      }
+    },
+  },
+];
+
+// ---- Switcher ---------------------------------------------------------------------------------
+const bar = document.getElementById('bar'), note = document.getElementById('note');
+let effect = EFFECTS[0];
+const buttons = EFFECTS.map((fx, k) => {
+  const b = document.createElement('button');
+  b.innerHTML = `<kbd>${k + 1}</kbd>${fx.label}`;
+  b.onclick = () => select(k);
+  bar.insertBefore(b, note);
+  return b;
+});
+function select(k) {
+  effect = EFFECTS[k];
+  buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === k)));
+  note.textContent = effect.note;
+  dx.fill(0); dy.fill(0); aux.fill(0);
+  history.replaceState(null, '', '#' + effect.key);
+}
+addEventListener('keydown', (e) => { const k = Number(e.key) - 1; if (k >= 0 && k < EFFECTS.length) select(k); });
+
+// ---- Loop -------------------------------------------------------------------------------------
+resize();
+new ResizeObserver(resize).observe(intro);
+select(Math.max(0, EFFECTS.findIndex((f) => '#' + f.key === location.hash)));
+
+let t = 0, prev = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - prev) / 1000); prev = now; t += dt;
+  if (now - lastMove > 60) { P.vx *= 0.8; P.vy *= 0.8; }
+  drawBase(t);
+  effect.step(dt);
+  for (let i = 0; i < n; i++) pixels[i] = COLORS[out[i]];
+  ctx.putImageData(image, 0, 0);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

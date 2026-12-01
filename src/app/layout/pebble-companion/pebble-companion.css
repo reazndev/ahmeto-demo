@@ -1,0 +1,141 @@
+/* Styles for a PebbleCompanion host (pebble-companion.ts adds the class, the data attributes and
+   the children). The host is fixed to the viewport, outside the content column, and never takes
+   part in the layout. */
+
+.pebble-companion {
+  /* Width of the content column the companion sits beside. */
+  --companion-column: var(--page-width, 800px);
+  --companion-size: 288px;
+  /* Set from companion-view.ts: the canvas, snapped to whole device pixels per art-pixel. */
+  --companion-canvas: var(--companion-size);
+  position: fixed;
+  /* Above the page, below anything that pops up (cookie bar, toast, dialog). */
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Wide windows: in the middle of the margin to the right of the column, half-way down. Whole
+   pixels only, or the art-pixels would smear. */
+.pebble-companion[data-mode='full'],
+.pebble-companion[data-mode='scaled'] {
+  top: round(down, calc(50% - var(--companion-size) / 2), 1px);
+  left: round(
+    down,
+    calc(75% + var(--companion-column) / 4 - var(--companion-size) / 2),
+    1px
+  );
+  width: var(--companion-size);
+  height: var(--companion-size);
+}
+
+/* The margin is narrower here: Pebble is smaller, and so coarser. */
+.pebble-companion[data-mode='scaled'] {
+  --companion-size: 200px;
+}
+
+.pebble-companion-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.pebble-companion-stage canvas,
+.pebble-companion-poster {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: var(--companion-canvas);
+  height: var(--companion-canvas);
+  margin: auto;
+  image-rendering: pixelated;
+}
+
+/* Until the 3D render is up the poster stands in; afterwards the canvas takes over. */
+.pebble-companion-stage canvas {
+  visibility: hidden;
+}
+
+.pebble-companion-stage.is-live canvas {
+  visibility: visible;
+}
+
+.pebble-companion-stage.is-live .pebble-companion-poster {
+  visibility: hidden;
+}
+
+/* Narrow windows: a small sprite in the corner that peeks up over the bottom edge. It is the one
+   part of the companion that takes the pointer: tap it to send it down, tap the leaf that is left
+   to bring it back. */
+.pebble-companion[data-mode='docked'] {
+  --companion-dock: 112px;
+  right: 12px;
+  bottom: 0;
+  width: var(--companion-dock);
+  height: var(--companion-dock);
+}
+
+.pebble-companion-dock {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--companion-dock) * -0.1875);
+  width: var(--companion-dock);
+  height: var(--companion-dock);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: bottom 0.2s steps(4, end);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pebble-companion-dock > img {
+  display: block;
+  width: var(--companion-dock);
+  height: var(--companion-dock);
+  image-rendering: pixelated;
+}
+
+.pebble-companion-dock:focus-visible {
+  outline: 2px solid var(--acc, #85c08d);
+  outline-offset: -2px;
+}
+
+.pebble-companion.is-hidden .pebble-companion-dock {
+  bottom: calc(var(--companion-dock) * -0.6875);
+}
+
+.pebble-companion.is-swapping .pebble-companion-dock {
+  bottom: calc(var(--companion-dock) * -1);
+  transition-duration: 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pebble-companion-dock {
+    transition: none;
+  }
+}
+
+@media print {
+  .pebble-companion {
+    display: none;
+  }
+}
+
+/* Click target over Pebble's body (the bottom half of the canvas, centred) and its leaf. The rest
+   of the companion stays transparent to the pointer so it never blocks the page. */
+.pebble-companion-hit {
+  position: absolute;
+  inset: 36% 28% 5%;
+  padding: 0;
+  border: 0;
+  border-radius: 45% 45% 40% 40%;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.pebble-companion-hit:focus-visible {
+  outline: 1px dashed var(--line, #444547);
+  outline-offset: 4px;
+}

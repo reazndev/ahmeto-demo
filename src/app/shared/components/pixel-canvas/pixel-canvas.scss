@@ -1,0 +1,15 @@
+:host {
+  display: block;
+}
+
+canvas {
+  display: block;
+  margin-inline: auto;
+  image-rendering: pixelated;
+  // Cut each cell down to a --px-dot square: the gaps make the "pixel grid" look.
+  mask-image:
+    linear-gradient(to right, #000 var(--px-dot), transparent var(--px-dot)),
+    linear-gradient(to bottom, #000 var(--px-dot), transparent var(--px-dot));
+  mask-size: var(--px-cell) var(--px-cell);
+  mask-composite: intersect;
+}

@@ -1,0 +1,126 @@
+// Everything here is sized in whole cells (--px-cell), so the art and text snap to the page grid.
+// Cards sit borderless on --bg and take a subtle surface tint on hover.
+$cell: var(--px-cell);
+
+:host {
+  position: relative;
+  display: block;
+  transition: background-color 200ms;
+
+  &:hover,
+  &:focus-within {
+    background: color-mix(in srgb, var(--surface) 40%, var(--bg));
+  }
+}
+
+:host-context([data-dev-card-border='dotted']) {
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: $cell;
+    background: conic-gradient(
+        from 270deg at var(--px-dot) var(--px-dot),
+        var(--line) 25%,
+        transparent 0
+      )
+      0 0 / $cell $cell;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+
+  &:hover::before,
+  &:focus-within::before {
+    background-image: conic-gradient(
+      from 270deg at var(--px-dot) var(--px-dot),
+      var(--muted) 25%,
+      transparent 0
+    );
+  }
+
+  .card {
+    padding: $cell;
+  }
+
+  .cover {
+    padding: calc(#{$cell} * 2);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  color: inherit;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 1px solid var(--acc);
+    outline-offset: 2px;
+  }
+}
+
+.cover {
+  padding: 0;
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: calc(#{$cell} * 3) calc(#{$cell} * 3);
+  padding-bottom: calc(#{$cell} * 4 + var(--snap, 0px));
+}
+
+// Tags on the left, optional repo stats on the right, one bar at the bottom of the card.
+.meta {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+:host(.featured) h3 {
+  font-size: 20px;
+}
+
+.arrow {
+  font-size: 13px;
+  color: var(--muted);
+  transition:
+    color 150ms,
+    transform 150ms;
+}
+
+:host(:hover) .arrow,
+:host(:focus-within) .arrow {
+  color: var(--acc);
+  transform: translate(2px, -2px);
+}
+
+.summary {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-dim);
+}

@@ -1,0 +1,142 @@
+// A field-style key (like the textarea next to it) and a pixel list of icon rows.
+$cell: var(--px-cell);
+$px: var(--px-ui);
+
+:host {
+  display: block;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: calc(#{$cell} * 2);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(#{$cell} * 10);
+  padding: calc(#{$cell} * 1) calc(#{$cell} * 3) calc(#{$cell} * 1) calc(#{$cell} * 1.5);
+  border: #{$px} solid var(--line);
+  border-radius: 0;
+  background: var(--bg);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--muted);
+  }
+
+  &:focus-visible,
+  &.open {
+    outline: none;
+    border-color: var(--acc);
+  }
+
+  &.open .chevron {
+    transform: scaleY(-1);
+  }
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.placeholder {
+  padding-left: calc(#{$cell} * 1.5);
+  color: var(--ink-dim);
+}
+
+.chevron {
+  flex: none;
+  width: calc(#{$px} * 5);
+  height: calc(#{$px} * 3);
+  color: var(--ink-dim);
+}
+
+// A small sunk key per option holding its pixelated logo.
+.icon.px-tile {
+  --face: var(--surface);
+  flex: none;
+  width: calc(#{$px} * 12);
+  height: calc(#{$px} * 12);
+  color: var(--ink);
+}
+
+// The list lives in the top layer (popover), placed by source-select.ts under the key.
+.list {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  max-height: min(calc(#{$cell} * 90), calc(100dvh - #{$cell} * 4));
+  margin: 0;
+  padding: #{$px};
+  overflow-y: auto;
+  list-style: none;
+  border: #{$px} solid var(--line);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: calc(#{$cell} * 5);
+  color: var(--ink);
+  // Hard pixel drop shadow, like the modal card.
+  box-shadow: 0 calc(#{$px} * 2) 0 color-mix(in oklab, var(--bg) 70%, black);
+
+  &:popover-open {
+    animation: list-in 100ms steps(2, end) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:popover-open {
+      animation: none;
+    }
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: calc(#{$cell} * 2);
+    min-height: calc(#{$cell} * 8);
+    padding: calc(#{$cell} * 0.5) calc(#{$cell} * 2) calc(#{$cell} * 0.5) calc(#{$cell} * 1);
+    color: var(--ink-dim);
+    cursor: pointer;
+
+    // Keyboard and pointer highlight: a surface band with a green pixel bar on the left.
+    &.active {
+      background:
+        linear-gradient(var(--acc), var(--acc)) left / #{$px} 100% no-repeat,
+        var(--surface);
+      color: var(--ink);
+
+      .icon {
+        color: var(--ink);
+      }
+    }
+
+    &[aria-selected='true'] {
+      color: var(--acc);
+
+      .icon {
+        color: var(--acc);
+      }
+    }
+  }
+}
+
+@keyframes list-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(#{$px} * -2));
+  }
+}
+
+.check {
+  flex: none;
+  width: calc(#{$px} * 7);
+  height: calc(#{$px} * 5);
+  color: var(--acc);
+}

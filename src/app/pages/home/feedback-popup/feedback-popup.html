@@ -1,0 +1,102 @@
+<ng-template #thumb>
+  <svg viewBox="0 0 10 9" shape-rendering="crispEdges" aria-hidden="true">
+    <path
+      fill="currentColor"
+      d="M4 0h1v1H4zM3 1h2v1H3zM3 2h1v6H3zM5 2h1v1H5zM6 3h4v1H6zM9 4h1v1H9zM8 5h2v1H8zM9 6h1v1H9zM8 7h2v1H8zM4 8h5v1H4zM0 3h2v6H0z"
+    />
+  </svg>
+</ng-template>
+
+<ng-template #ratingButtons>
+  <button
+    type="button"
+    class="px-btn choice"
+    [class.selected]="rating() === 'up'"
+    [attr.aria-pressed]="rating() === 'up'"
+    (click)="pick('up')"
+  >
+    <ng-container *ngTemplateOutlet="thumb" />
+    {{ copy.like | tr }}
+  </button>
+  <button
+    type="button"
+    class="px-btn choice down"
+    [class.selected]="rating() === 'down'"
+    [attr.aria-pressed]="rating() === 'down'"
+    (click)="pick('down')"
+  >
+    <ng-container *ngTemplateOutlet="thumb" />
+    {{ copy.dislike | tr }}
+  </button>
+</ng-template>
+
+<section class="feedback" aria-labelledby="feedback-title">
+  <h2 id="feedback-title">{{ copy.title | tr }}</h2>
+  @if (done()) {
+    <p class="hint">{{ copy.sentRow | tr }}</p>
+  } @else {
+    <div class="rating" role="group" [attr.aria-label]="copy.impression | tr">
+      <ng-container *ngTemplateOutlet="ratingButtons" />
+    </div>
+  }
+</section>
+
+<dialog
+  #dialog
+  class="modal"
+  aria-labelledby="feedback-modal-title"
+  data-assemble="off"
+  (close)="onClosed()"
+  (click)="onBackdrop($event)"
+>
+  <div class="card">
+    <button type="button" class="close" [attr.aria-label]="copy.close | tr" (click)="close()">
+      ×
+    </button>
+
+    <h2 id="feedback-modal-title">
+      <!-- Re-created on every switch, so the type-in animation plays again. -->
+      @for (r of [rating()]; track r) {
+        <span class="typed">{{ copy[r ?? 'up'] | tr }}</span>
+      }
+    </h2>
+
+    <form (submit)="submit($event)" novalidate>
+      <div class="rating" role="group" [attr.aria-label]="copy.impression | tr">
+        <ng-container *ngTemplateOutlet="ratingButtons" />
+      </div>
+
+      <div class="field">
+        <span id="feedback-source-label">
+          {{ copy.source | tr }} <small>{{ copy.optional | tr }}</small>
+        </span>
+        <app-source-select
+          labelledBy="feedback-source-label"
+          [options]="sources"
+          [placeholder]="copy.selectOption"
+          [(value)]="source"
+        />
+      </div>
+
+      <label class="field">
+        <span>{{ copy.improve | tr }} <small>{{ copy.optional | tr }}</small></span>
+        <textarea
+          rows="4"
+          [attr.maxlength]="maxComment"
+          [placeholder]="copy.placeholder | tr"
+          [value]="comment()"
+          (input)="onComment($event)"
+        ></textarea>
+        <small class="meta" aria-hidden="true">{{ comment().length }}/{{ maxComment }}</small>
+      </label>
+
+      <!-- Honeypot: off-screen and skipped by keyboard and screen readers. -->
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <div class="actions">
+        <button type="button" class="px-btn" (click)="close()">{{ copy.cancel | tr }}</button>
+        <button type="submit" class="px-btn px-btn--accent">{{ copy.send | tr }}</button>
+      </div>
+    </form>
+  </div>
+</dialog>

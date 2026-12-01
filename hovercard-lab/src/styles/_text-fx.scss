@@ -1,0 +1,61 @@
+// Inline text effects for [appTextFx] words and the pixel icons beside them.
+// Global, like the hover card: the words must look right before anything has been hovered.
+$step: 1.5px; // one icon pixel, the same as the inline Swiss flag (15px / 10 cells)
+
+.fx {
+  white-space: nowrap; // keep a word and its icon on one line
+}
+
+// Pixel icons: drawn in the text colour, sitting on the baseline like the flag.
+.fx-icon {
+  display: inline-block;
+  margin-left: 0.25em;
+  vertical-align: -2px;
+  color: var(--muted);
+  transition: color 150ms steps(2);
+
+  svg {
+    display: block;
+    height: calc(#{$step} * 10);
+    width: auto;
+    overflow: visible;
+    fill: currentColor;
+  }
+
+  .fx[data-fx-active] & {
+    color: var(--acc);
+  }
+}
+
+// Padlock: the shackle jumps up two pixels when the word is active.
+.fx-lock {
+  vertical-align: -1px;
+
+  svg {
+    height: calc(#{$step} * 12);
+  }
+}
+
+.fx-lock-shackle {
+  transition: transform 120ms steps(2);
+
+  .fx[data-fx-active] & {
+    transform: translateY(-2px);
+  }
+}
+
+// Scrambling words read a touch brighter than the prose while they run.
+[appTextFx='scramble'] {
+  transition: color 150ms;
+
+  &[data-fx-active] {
+    color: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-icon,
+  .fx-lock-shackle {
+    transition: none;
+  }
+}

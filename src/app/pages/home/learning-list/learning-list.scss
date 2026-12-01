@@ -1,0 +1,238 @@
+$cell: var(--px-cell);
+$px: var(--px-ui);
+
+.learning-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+}
+
+.learning-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: calc(#{$cell} * 3);
+  min-height: calc(#{$cell} * 12);
+  padding: calc(#{$cell} * 2) calc(#{$cell} * 2);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  cursor: default;
+  transition: background-color 150ms;
+
+  .px-tile app-pixel-logo {
+    transition:
+      opacity 150ms,
+      filter 150ms;
+  }
+
+  .title {
+    color: var(--ink-dim);
+    transition: color 150ms;
+  }
+
+  .date {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: color 150ms;
+  }
+
+  &:hover,
+  &.is-active {
+    background: color-mix(in srgb, var(--surface) 45%, var(--bg));
+
+    .date {
+      color: var(--ink-dim);
+    }
+
+    .title {
+      color: var(--ink);
+    }
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--acc);
+    outline-offset: -1px;
+  }
+}
+
+:host-context([data-dev-icons='muted']) .learning-row .px-tile app-pixel-logo {
+  opacity: 0.85;
+  filter: saturate(0.2);
+}
+
+:host-context([data-dev-icons='muted']) .learning-row:hover .px-tile app-pixel-logo,
+:host-context([data-dev-icons='muted']) .learning-row.is-active .px-tile app-pixel-logo {
+  opacity: 1;
+  filter: none;
+}
+
+:host-context([data-dev-icons='tint']) .learning-row .px-tile app-pixel-logo {
+  opacity: 0.9;
+  filter: grayscale(1) sepia(1) hue-rotate(82deg) saturate(1.1) brightness(0.95);
+}
+
+:host-context([data-dev-icons='tint']) .learning-row:hover .px-tile app-pixel-logo,
+:host-context([data-dev-icons='tint']) .learning-row.is-active .px-tile app-pixel-logo {
+  opacity: 1;
+  filter: none;
+}
+
+// Single persistent floating preview card positioned on the left side of the column.
+// Enters once on first hover, glides & morphs height/content when switching rows, exits once on leave.
+.learning-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: calc(#{$cell} * 72);
+  max-width: calc(100vw - #{$cell} * 6);
+  filter: drop-shadow(0 calc(#{$px} * 2) 0 color-mix(in oklab, var(--bg) 70%, black));
+  will-change: transform;
+
+  &.is-moving {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    .morph-shell {
+      transition: height 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  &[data-state='open'] {
+    animation: lp-in 140ms ease-out both;
+  }
+
+  &[data-state='closing'] {
+    animation: lp-out 120ms ease-in both;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none !important;
+    transition: none !important;
+
+    .morph-shell,
+    .morph-inner {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+.morph-shell {
+  overflow: hidden;
+  margin: calc(#{$cell} * -4) calc(#{$cell} * -4) calc(#{$cell} * -4);
+}
+
+.morph-inner {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(#{$cell} * 4);
+
+  &[data-swap='0'] {
+    animation: lp-morph-a 160ms ease-out;
+  }
+
+  &[data-swap='1'] {
+    animation: lp-morph-b 160ms ease-out;
+  }
+}
+
+.cert-link {
+  display: block;
+  background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+}
+
+.cert-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
+  background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+}
+
+.cert-summary {
+  margin: calc(#{$cell} * 3) calc(#{$cell} * 4) 0;
+  font-size: 13px;
+  line-height: calc(#{$cell} * 5);
+  color: var(--ink);
+
+  &:first-child {
+    margin-top: calc(#{$cell} * 4);
+  }
+}
+
+.cert-gh {
+  display: inline-block;
+  margin: calc(#{$cell} * 2) calc(#{$cell} * 4) 0;
+  font-size: 11px;
+  color: var(--acc);
+  text-decoration: none;
+  transition: color 150ms;
+
+  &:hover {
+    color: var(--ink);
+  }
+}
+
+@keyframes lp-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lp-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes lp-morph-a {
+  from {
+    opacity: 0.45;
+  }
+}
+
+@keyframes lp-morph-b {
+  from {
+    opacity: 0.45;
+  }
+}
+
+.show-more {
+  display: block;
+  width: fit-content;
+  margin: calc(#{$cell} * 6) auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: calc(#{$cell} * 5);
+  color: var(--ink-dim);
+  cursor: pointer;
+  transition: color 150ms;
+
+  span {
+    display: inline-block;
+    margin-left: 4px;
+    transition: transform 150ms;
+  }
+
+  &:hover {
+    color: var(--ink);
+
+    span {
+      color: var(--acc);
+      transform: translateY(2px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--acc);
+    outline-offset: 2px;
+  }
+}

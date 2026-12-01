@@ -1,0 +1,59 @@
+// Same rhythm as the other pages: whole cells, inset from the rails, a readable measure.
+$cell: var(--px-cell);
+
+article {
+  padding: calc(#{$cell} * 12) calc(#{$cell} * 6) calc(#{$cell} * 16);
+
+  @media (max-width: 640px) {
+    padding-inline: calc(#{$cell} * 2);
+  }
+}
+
+h1 {
+  margin: 0 0 calc(#{$cell} * 10);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: calc(#{$cell} * 10);
+  color: var(--ink);
+}
+
+section {
+  max-width: 64ch;
+  margin-bottom: calc(#{$cell} * 10);
+}
+
+h2 {
+  margin: 0 0 calc(#{$cell} * 3);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: calc(#{$cell} * 6);
+  color: var(--ink);
+}
+
+p {
+  margin: 0 0 calc(#{$cell} * 3);
+  font-size: 14px;
+  line-height: calc(#{$cell} * 6);
+  color: var(--ink-dim);
+  overflow-wrap: anywhere;
+}
+
+// innerHTML content has no encapsulation attribute, so reach it through ::ng-deep under :host.
+:host ::ng-deep p a {
+  color: var(--acc);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+:host ::ng-deep p code {
+  color: var(--ink);
+}
+
+.updated {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}

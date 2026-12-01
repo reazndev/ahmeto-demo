@@ -1,0 +1,72 @@
+// All spacing is whole cells, and widths are snapped with round(), so every card edge and every
+// pixel of art lands on the page grid (the same one the rails are drawn on).
+$cell: var(--px-cell);
+
+.projects {
+  // Inset from the rails; the page width is already a whole number of cells.
+  padding: calc(#{$cell} * 12) calc(#{$cell} * 6) calc(#{$cell} * 16);
+
+  @media (max-width: 640px) {
+    padding-inline: calc(#{$cell} * 2);
+  }
+}
+
+h2 {
+  margin: 0 0 calc(#{$cell} * 8);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: calc(#{$cell} * 7);
+  color: var(--ink);
+}
+
+// Featured card across the top, the rest two-up. Columns are rounded down to whole cells and
+// pushed to the edges; the leftover (always a whole number of cells, never less than the
+// minimum gap) goes into the middle gutter.
+.grid {
+  --gap: calc(#{$cell} * 6);
+  display: grid;
+  grid-template-columns: repeat(2, round(down, (100% - var(--gap)) / 2, #{$cell}));
+  justify-content: space-between;
+  row-gap: var(--gap);
+
+  > :first-child,
+  // An odd card out at the end takes the whole row instead of leaving a hole.
+  > :last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 100%;
+  }
+}
+
+.view-all {
+  display: block;
+  width: fit-content;
+  margin: calc(#{$cell} * 10) auto 0;
+  font-size: 12px;
+  line-height: calc(#{$cell} * 5);
+  color: var(--ink-dim);
+  text-decoration: none;
+  transition: color 150ms;
+
+  span {
+    display: inline-block;
+    margin-left: 4px;
+    transition: transform 150ms;
+  }
+
+  &:hover {
+    color: var(--ink);
+
+    span {
+      color: var(--acc);
+      transform: translate(2px, -2px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--acc);
+    outline-offset: 2px;
+  }
+}

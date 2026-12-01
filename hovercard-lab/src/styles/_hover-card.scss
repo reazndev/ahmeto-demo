@@ -1,0 +1,240 @@
+// Hover card: the [appHoverCard] trigger and the <app-hover-card> it opens.
+// Global on purpose: the trigger must look right before any card has been rendered, and the card
+// lives in a layer on <body>, outside every component's encapsulation.
+@use 'pixel-ui' as ui;
+
+$cell: var(--px-cell);
+$px: var(--px-ui);
+
+// Trigger: brighter than the prose around it, with a dotted pixel underline that turns green
+// while its card is open.
+.hc-trigger {
+  color: var(--ink);
+  text-decoration: none;
+  background: linear-gradient(to right, var(--hc-dots, var(--muted)) #{$px}, transparent #{$px})
+    0 100% / #{$cell} #{$px} repeat-x;
+  cursor: default;
+  transition: color 150ms;
+
+  &:hover,
+  &.hc-trigger--open {
+    --hc-dots: var(--acc);
+  }
+
+  &:focus-visible {
+    outline: #{$px} solid var(--acc);
+    outline-offset: #{$px};
+  }
+}
+
+a.hc-trigger {
+  cursor: pointer;
+}
+
+// The fixed layer on <body> the directive positions with `translate`.
+.hc-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: calc(#{$cell} * 72);
+  max-width: calc(100vw - #{$cell} * 8);
+  // A hard pixel drop shadow. filter, not box-shadow: the card's clip-path would cut that off.
+  filter: drop-shadow(0 calc(#{$px} * 2) 0 color-mix(in oklab, var(--bg) 70%, black));
+  // Slide in from the trigger's side.
+  --hc-from: calc(#{$px} * -2);
+
+  &[data-side='top'] {
+    --hc-from: calc(#{$px} * 2);
+  }
+
+  &[data-state='open'] {
+    animation: hc-in 150ms steps(3, end) both;
+  }
+
+  &[data-state='closed'] {
+    animation: hc-out 100ms steps(2, end) both;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none !important;
+  }
+}
+
+@keyframes hc-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--hc-from));
+  }
+}
+
+@keyframes hc-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--hc-from));
+  }
+}
+
+// The card: a big neutral pixel key (stepped corners, bevel, dithered sheen) like .px-btn.
+.hc {
+  @extend %px-neutral;
+  @include ui.pixel-face;
+  display: block;
+  // Bottom padding clears the two bevel rows.
+  padding: calc(#{$cell} * 4) calc(#{$cell} * 4) calc(#{$cell} * 4 + #{$px} * 2);
+  font-size: 13px;
+  line-height: calc(#{$cell} * 5);
+  color: var(--ink);
+  text-align: left;
+  white-space: normal;
+}
+
+// Banner: the card's tone, ordered-dithered from dense to nothing, edge to edge. Pixel art
+// ([hcBanner]) replaces the dither, is drawn in the same tone and sets the banner's height.
+.hc-banner {
+  position: relative;
+  height: calc(#{$cell} * 12);
+  margin: calc(#{$cell} * -4) calc(#{$cell} * -4) 0;
+  color: var(--hc-tone);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--hc-tone);
+    mask: var(--hc-dither) 0 0 / calc(#{$px} * 4) 100% repeat-x;
+  }
+
+  &:has(> [hcBanner]) {
+    height: auto;
+  }
+
+  > [hcBanner] {
+    display: block;
+    width: 100%;
+  }
+}
+
+// Tile on the left, action on the right. With a banner the tile overlaps its lower half.
+.hc-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(#{$cell} * 2);
+  margin-bottom: calc(#{$cell} * 2);
+
+  .hc--banner & {
+    margin-top: calc(#{$cell} * -5);
+  }
+}
+
+// The tile is a key sunk into the card: darker face than the card, so it reads on the surface
+// and on the banner.
+.hc-media > .px-tile {
+  --face: var(--bg);
+  --hl: var(--line);
+  --shade: color-mix(in oklab, var(--bg) 60%, black);
+  --shade-soft: color-mix(in oklab, var(--bg) 80%, black);
+  --sheen: color-mix(in oklab, var(--bg) 75%, var(--line));
+  width: calc(#{$px} * 24);
+  height: calc(#{$px} * 24);
+  color: var(--ink);
+}
+
+.hc-title {
+  display: flex;
+  align-items: center;
+  gap: calc(#{$cell} * 2);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: calc(#{$cell} * 6);
+  color: var(--ink);
+}
+
+// Small status chip next to the title, like a "Follows you" badge.
+[hcBadge] {
+  @include ui.stepped-corners(1px);
+  padding: 0 calc(#{$px} * 2);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: calc(#{$cell} * 4);
+  color: var(--ink-dim);
+  background: var(--line);
+}
+
+.hc-subtitle {
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+
+.hc-body {
+  margin-top: calc(#{$cell} * 3);
+
+  > p {
+    margin: 0 0 calc(#{$cell} * 2);
+    color: var(--ink);
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+// fastfetch rows: `key  →  value`, under a dotted pixel rule.
+.hc-stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: calc(#{$cell} * 1) calc(#{$cell} * 3);
+  margin: calc(#{$cell} * 3) 0 0;
+  padding-top: calc(#{$cell} * 3);
+  font-size: 12px;
+  background: linear-gradient(to right, var(--line) var(--px-dot), transparent var(--px-dot)) 0 0 /
+    #{$cell} var(--px-dot) repeat-x;
+
+  > div {
+    display: contents;
+  }
+
+  dt {
+    color: var(--ink-dim);
+
+    &::after {
+      content: '  →';
+      white-space: pre;
+      color: var(--muted);
+    }
+  }
+
+  dd {
+    display: flex;
+    align-items: center;
+    gap: calc(#{$cell} * 2);
+    margin: 0;
+    color: var(--ink);
+  }
+}
+
+.hc-footer {
+  margin-top: calc(#{$cell} * 3);
+  font-size: 11px;
+  color: var(--ink-dim);
+}
+
+// Empty slots take no space.
+.hc-media:empty,
+.hc-action:empty,
+.hc-subtitle:empty,
+.hc-body:empty,
+.hc-footer:empty {
+  display: none;
+}
+
+.hc-top:has(> .hc-media:empty):has(> .hc-action:empty) {
+  display: none;
+}
+
+// With pixel art in the banner, the art brings its own fade: drop the plain dither.
+.hc-banner:has(> [hcBanner])::before {
+  display: none;
+}

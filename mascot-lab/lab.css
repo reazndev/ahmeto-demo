@@ -1,0 +1,199 @@
+/* The lab page. The colours are the site's role tokens (design/design.md), copied here so the lab
+   stands on its own. */
+:root {
+  --bg: #101012;
+  --surface: #222325;
+  --line: #444547;
+  --muted: #727376;
+  --ink-dim: #abacaf;
+  --ink: #eff0f2;
+  --acc: #85c08d;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --px-cell: 4px;
+  --px-dot: 3px;
+  --page-width: 45%;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-mono);
+}
+
+/* The same narrow column as the site, with dotted rails. */
+.page {
+  position: relative;
+  box-sizing: border-box;
+  width: round(down, var(--page-width), var(--px-cell));
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: 24px;
+}
+
+.page::before,
+.page::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: var(--px-dot);
+  background: linear-gradient(to bottom, var(--line) var(--px-dot), transparent var(--px-dot)) left
+    bottom / var(--px-cell) var(--px-cell);
+  pointer-events: none;
+}
+
+.page::before {
+  right: 100%;
+  margin-right: calc(var(--px-cell) - var(--px-dot));
+}
+
+.page::after {
+  left: 100%;
+}
+
+@media (max-width: 900px) {
+  .page {
+    width: round(down, 100% - 4 * var(--px-cell), var(--px-cell));
+  }
+}
+
+section {
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+}
+
+section:first-child {
+  border-top: 0;
+}
+
+h2 {
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+p {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+figure {
+  margin: 0;
+}
+
+figcaption {
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+
+img {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* Peeking: the container clips, and the hairline is the edge Pebble looks over. */
+.edge {
+  height: 152px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+
+.edge .pebble {
+  margin: -40px 0 0 auto;
+}
+
+/* --- ?view=hero: Pebble next to the wordmark ------------------------------------------------ */
+
+.hero-view .page {
+  padding: 0;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  padding: calc(var(--px-cell) * 18) calc(var(--px-cell) * 6) calc(var(--px-cell) * 10);
+  border: 0;
+}
+
+/* The canvas is roomier than the stone (headroom for the jump and the sparkles), so the
+   neighbours are pulled in over the empty margins. Whole cells, to stay on the page grid. */
+.hero .mascot {
+  flex: none;
+  margin: calc(var(--px-cell) * -10) calc(var(--px-cell) * -10) calc(var(--px-cell) * -2)
+    calc(var(--px-cell) * -14);
+}
+
+/* The stone sits below the middle of its canvas; the words follow it. */
+.hero .words {
+  padding-top: calc(var(--px-cell) * 6);
+}
+
+.hero h1 {
+  display: flex;
+  align-items: center;
+  margin: 0 0 calc(var(--px-cell) * 4);
+  font-size: 44px;
+  font-weight: 500;
+  line-height: calc(var(--px-cell) * 14);
+  color: var(--acc);
+  white-space: nowrap;
+}
+
+.hero .bracket {
+  color: var(--muted);
+}
+
+/* Block cursor after the wordmark: stepped blink, like a terminal. */
+.hero .cursor {
+  width: 0.5ch;
+  height: 1em;
+  margin-left: 0.2ch;
+  background: var(--acc);
+  animation: blink 1.06s step-end infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.hero .lead {
+  max-width: 60ch;
+  margin: 0;
+  font-size: 15px;
+  line-height: calc(var(--px-cell) * 6);
+  color: var(--ink-dim);
+}
+
+@media (max-width: 640px) {
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-inline: calc(var(--px-cell) * 2);
+  }
+
+  .hero .mascot {
+    margin: calc(var(--px-cell) * -10) 0 0 calc(var(--px-cell) * -14);
+  }
+
+  .hero .words {
+    padding-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .cursor {
+    animation: none;
+  }
+}

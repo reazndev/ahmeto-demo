@@ -1,0 +1,16 @@
+<div #bubble popover="manual" class="bubble" aria-live="polite" data-assemble="off">
+  @if (voice.line(); as line) {
+    <!-- Re-created when the line changes, so Pebble "types" each new one. -->
+    @for (l of [line.message]; track l) {
+      <div class="body" [attr.data-tone]="line.tone">
+        @if (line.tone === 'warn' || line.tone === 'danger') {
+          <svg class="icon" viewBox="0 0 4 7" shape-rendering="crispEdges" aria-hidden="true">
+            <path fill="currentColor" d="M1 0h2v4H1zM1 5h2v2H1z" />
+          </svg>
+        }
+        <p class="typed">{{ line.message | tr }}</p>
+      </div>
+    }
+    <span class="tail" aria-hidden="true"></span>
+  }
+</div>
