@@ -9,7 +9,7 @@ $px: var(--px-ui);
 }
 
 // Floating: bottom-left of the window, in the margin outside the column. Needs a margin wide
-// enough for the peek (160px + insets), so it only shows on wide windows; narrow ones use the
+// enough for the dock, so it only shows on wide windows; narrow ones use the
 // footer's copy instead.
 $dock-min: 1232px;
 
@@ -41,22 +41,23 @@ $dock-min: 1232px;
   z-index: 1;
 }
 
-// The peek: a window above the button that shows the top of a small copy of the card. The
-// card's lower half is cut off at the button's top edge; hover slides it up a little.
+// The peek: the visitor's Pebble (70x72, half the card's art) standing behind the button, only
+// its top showing, as if looking out over it. Hover lifts it up a little.
 .peek {
   position: absolute;
-  left: calc(#{$cell} * 2);
+  left: calc(#{$cell} * 3);
   bottom: calc(100% - #{$px});
-  width: 160px;
-  height: 64px;
+  width: 70px;
+  height: 60px;
   overflow: hidden;
   cursor: pointer;
 
   canvas {
     display: block;
-    width: 160px;
-    height: 90px;
-    transform: translateY(calc(#{$cell} * 4));
+    width: 70px;
+    height: 72px;
+    image-rendering: pixelated;
+    transform: translateY(calc(#{$cell} * 2));
     transition: transform 180ms steps(3, end);
   }
 }

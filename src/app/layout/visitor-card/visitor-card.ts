@@ -20,7 +20,7 @@ import {
   renderVisitorCardCanvas,
   traitSummary,
 } from './card-renderer';
-import { posterFor, renderPebbleArt } from './pebble-art';
+import { ART_H, ART_W, posterFor, renderPebbleArt } from './pebble-art';
 import { PebbleTraits, rollTraits } from './pebble-traits';
 
 interface StoredCard {
@@ -106,9 +106,9 @@ function randomSeed(): number {
 /** Seed for the teaser in the peek before a visitor has claimed a card. */
 const TEASER_SEED = 0x2602fe22;
 
-/** Size of the peeking preview card, in CSS px (16:9, like the card). */
-const PEEK_W = 160;
-const PEEK_H = 90;
+/** Size of the peeking Pebble, in CSS px: the card's art at half size (1 art-pixel = 0.5 px). */
+const PEEK_W = ART_W / 2;
+const PEEK_H = ART_H / 2;
 
 /**
  * Button that opens a centred pixel-face `<dialog>` modal (matching FeedbackPopup) with an
@@ -200,35 +200,29 @@ export class VisitorCard {
       }
     });
 
-    // The peek: the visitor's own card, or a masked teaser (#????) before they have one.
+    // The peek: just the visitor's Pebble (or a teaser one before they have a card), looking out
+    // over the button.
     effect(() => {
       const canvasEl = this.peekRef()?.nativeElement;
       if (!canvasEl) return;
-      const lang = this.i18n.lang();
-      const own = this.card();
-      const data: VisitorCardData = own ?? {
-        visitorNumber: 0,
-        seed: TEASER_SEED,
-        visitedAt: new Date().toISOString(),
-        traits: rollTraits(TEASER_SEED),
-        backdropSeed: this.backdropSeed,
-      };
-
-      const art = this.artFor(data.seed, data.traits);
-      const draw = () => {
-        const rendered = renderVisitorCardCanvas(data, lang, { masked: !own, art });
-        const dpr = Math.max(1, Math.round(devicePixelRatio || 1));
-        canvasEl.width = PEEK_W * dpr;
-        canvasEl.height = PEEK_H * dpr;
-        const ctx = canvasEl.getContext('2d')!;
-        // A downscale, so smooth it: nearest-neighbour would drop most of the grid dots.
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(rendered, 0, 0, canvasEl.width, canvasEl.height);
-      };
-
-      draw();
-      void document.fonts?.ready.then(draw);
+      const seed = this.card()?.seed ?? TEASER_SEED;
+      const art = this.artFor(seed, rollTraits(seed));
+      const dpr = Math.max(1, Math.round(devicePixelRatio || 1));
+      canvasEl.width = PEEK_W * dpr;
+      canvasEl.height = PEEK_H * dpr;
+      const ctx = canvasEl.getContext('2d')!;
+      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+      if (!art) return;
+      // At 2x and up every art-pixel lands on whole device pixels; below that it's a downscale.
+      ctx.imageSmoothingEnabled = dpr < 2 || dpr % 2 !== 0;
+      ctx.imageSmoothingQuality = 'high';
+      if (art instanceof HTMLCanvasElement) {
+        ctx.drawImage(art, 0, 0, canvasEl.width, canvasEl.height);
+      } else {
+        // The poster fallback is square: centre it, the full height.
+        const h = canvasEl.height;
+        ctx.drawImage(art, (canvasEl.width - h) / 2, 0, h, h);
+      }
     });
 
     this.destroyRef.onDestroy(() => {
