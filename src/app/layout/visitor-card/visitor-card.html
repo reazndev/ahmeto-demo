@@ -1,0 +1,69 @@
+<div class="dock">
+  @if (floating()) {
+    <!-- Decorative: the button below is the control. A click on the card opens it too. -->
+    <div class="peek" aria-hidden="true" (click)="openModal()">
+      <canvas #peekCanvas></canvas>
+    </div>
+  }
+  <button type="button" class="px-btn trigger" (click)="openModal()">
+    {{ copy.trigger | tr }}
+  </button>
+</div>
+
+<dialog
+  #dialog
+  class="modal"
+  aria-labelledby="visitor-modal-title"
+  data-assemble="off"
+  (close)="onClosed()"
+  (click)="onBackdrop($event)"
+>
+  <div class="card">
+    <button type="button" class="close" [attr.aria-label]="copy.close | tr" (click)="close()">
+      ×
+    </button>
+
+    <h2 id="visitor-modal-title">
+      @for (n of [openCount()]; track n) {
+        <span class="typed">{{ copy.title | tr }}</span>
+      }
+    </h2>
+
+    @if (card()) {
+      <div class="stage">
+        <div class="card-frame" [class.is-rolling]="rolling()">
+          <canvas
+            #cardCanvas
+            class="card-canvas"
+            role="img"
+            [attr.aria-label]="ariaSummary()"
+          ></canvas>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="px-btn" [disabled]="rolling()" (click)="reroll()">
+          ↻ {{ copy.reroll | tr }}
+        </button>
+
+        <button type="button" class="px-btn" (click)="savePng()">
+          {{ copy.savePng | tr }}
+        </button>
+
+        <button type="button" class="px-btn px-btn--accent" (click)="copyImage()">
+          @switch (copyStatus()) {
+            @case ('copied') {
+              {{ copy.copied | tr }} ✓
+            }
+            @case ('copied-text') {
+              {{ copy.copiedText | tr }} ✓
+            }
+            @default {
+              {{ copy.copyImg | tr }}
+            }
+          }
+        </button>
+      </div>
+    }
+  </div>
+</dialog>

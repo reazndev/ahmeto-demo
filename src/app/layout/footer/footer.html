@@ -21,7 +21,11 @@
     </nav>
   </div>
 
-  <button type="button" class="px-btn regrow" (click)="regrow()">↻ {{ label.regrow | tr }}</button>
+  <div class="footer-actions">
+    <!-- Only on narrow windows; wide ones dock it bottom-left (app.html). -->
+    <app-visitor-card />
+    <button type="button" class="px-btn" (click)="regrow()">↻ {{ label.regrow | tr }}</button>
+  </div>
 
   <app-pixel-canvas [scene]="bonsai" [rows]="rows" />
 </footer>

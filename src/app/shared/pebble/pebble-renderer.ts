@@ -30,6 +30,8 @@ import {
 import { drawGlasses, drawMarks, drawTears } from './companion-overlay';
 import { COMPANION_PALETTE, HeldPose } from './companion-pose';
 import { CompanionProps } from './companion-props';
+import { PebbleHats } from './pebble-hats';
+import { PebbleTrinkets } from './pebble-trinkets';
 import { EyeAnchor, PebbleOverlay, drawOverlay, eyeSize } from './pebble-overlay';
 import { PebbleFrame, PebblePose } from './pebble-pose';
 import {
@@ -127,6 +129,11 @@ export class PebbleRenderer {
   ];
   // The props of the companion states (companion-props.ts). Built on the first pose that holds one.
   private props?: CompanionProps;
+  // The visitor card's hats (pebble-hats.ts). Built on the first pose that wears one.
+  private hats?: PebbleHats;
+  private trinkets?: PebbleTrinkets;
+  private readonly crown = bodyPoint(1, 0);
+  private readonly leafOffset = new Vector3();
   private readonly lenses: EyeAnchor[] = [
     { x: 0, y: 0, visible: false },
     { x: 0, y: 0, visible: false },
@@ -202,7 +209,7 @@ export class PebbleRenderer {
 
     this.leafSpin.position.copy(junction);
     this.leafSpin.add(nub, this.blade, twinMount);
-    this.leafRoot.position.copy(bodyPoint(1, 0));
+    this.leafRoot.position.copy(this.crown);
     this.leafRoot.add(trunk, this.leafSpin);
     this.root.add(this.leafRoot);
 
@@ -247,6 +254,15 @@ export class PebbleRenderer {
     quad.frustumCulled = false;
     this.postScene.add(quad);
     this.disposables.push(this.postMaterial, this.target);
+  }
+
+  /**
+   * Recolour the stone: seven tones, darkest to highlight (`null` = Pebble's own greys). The
+   * visitor card uses it for its stone finishes; everything else keeps the default.
+   */
+  setBodyTones(tones: readonly string[] | null): void {
+    const palette = this.postMaterial.uniforms['uPalette'].value as Vector3[];
+    for (let i = 0; i < 7; i++) palette[i].copy(hexToVector(tones?.[i] ?? COMPANION_PALETTE[i]));
   }
 
   /** Change the canvas size or density. Cheap to call with an unchanged frame. */
@@ -321,6 +337,13 @@ export class PebbleRenderer {
     this.twin.scale.multiplyScalar(pose.leafTwin);
     this.twin.visible = pose.leafTwin > 0.02;
 
+    // A hat (visitor card only): the leaf then grows out of the top of it.
+    const hat = pose.held?.hat;
+    if (hat) this.hats ??= new PebbleHats(this.root, LIGHT);
+    this.hats?.show(hat, this.leafOffset);
+    this.leafRoot.position.copy(this.crown);
+    if (hat) this.leafRoot.position.add(this.leafOffset);
+
     // Ground shadow, always there: wider than the base so it shows around it, and it shrinks
     // and fades as Pebble leaves the ground (bob, hop, jump, the spin's hop).
     const air = Math.min(1, Math.max(0, pose.lift / GROUND_SHADOW_FADE));
@@ -331,6 +354,10 @@ export class PebbleRenderer {
 
     // Project the eye anchors to art-pixels for the overlay.
     this.root.updateMatrixWorld(true);
+    // A trinket (visitor card only), placed once the leaf's matrices are up to date.
+    const trinket = pose.held?.trinket;
+    if (trinket) this.trinkets ??= new PebbleTrinkets(this.scene, this.blade, LIGHT, LEAF_LENGTH);
+    this.trinkets?.show(trinket, pose.lift);
     this.orientation.setFromEuler(this.root.rotation);
     this.eyes.forEach((eye, i) => {
       const anchor = this.anchors[i];
@@ -387,6 +414,8 @@ export class PebbleRenderer {
   dispose(): void {
     this.disposables.forEach((item) => item.dispose());
     this.props?.dispose();
+    this.hats?.dispose();
+    this.trinkets?.dispose();
     this.overlayTexture?.dispose();
     this.renderer.dispose();
     // Hand the context back right away: browsers only allow a handful per page.

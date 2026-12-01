@@ -5,6 +5,7 @@ import { PixelLogo } from '@shared/components/pixel-logo/pixel-logo';
 import { LogoName } from '@shared/pixel';
 import { Tr } from '@shared/pipes/tr';
 import { BonsaiScene } from './bonsai/bonsai-scene';
+import { VisitorCard } from '@layout/visitor-card/visitor-card';
 
 interface Social {
   label: string;
@@ -14,7 +15,7 @@ interface Social {
 
 @Component({
   selector: 'app-footer',
-  imports: [PixelCanvas, PixelLogo, RouterLink, Tr],
+  imports: [PixelCanvas, PixelLogo, RouterLink, Tr, VisitorCard],
   styleUrl: './footer.scss',
   templateUrl: './footer.html',
 })
@@ -28,9 +29,9 @@ export class Footer {
 
   // TODO: real addresses.
   protected readonly socials: Social[] = [
-    { label: 'email', href: 'mailto:hello@example.com', icon: 'mail' },
-    { label: 'github', href: 'https://github.com/', icon: 'github' },
-    { label: 'linkedin', href: 'https://www.linkedin.com/', icon: 'linkedin' },
+    { label: 'email', href: 'mailto:ahmetfarukilhan@proton.me', icon: 'mail' },
+    { label: 'github', href: 'https://github.com/ahmojo', icon: 'github' },
+    { label: 'linkedin', href: 'https://www.linkedin.com/in/ahmet-faruk-ilhan/', icon: 'linkedin' },
   ];
 
   /** A new random tree on every visit and every "regrow"; sits 18% right of centre. */

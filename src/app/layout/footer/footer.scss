@@ -59,11 +59,15 @@ a {
   }
 }
 
-.regrow {
+.footer-actions {
   position: absolute;
   z-index: 1;
   right: 24px;
   bottom: calc(var(--px-cell) * 4);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
 }
 
 // Regular brand colours by default; muted/green tints toggled via the dev preview bar.
@@ -111,9 +115,10 @@ a:focus-visible {
     margin-bottom: calc(var(--px-cell) * -6);
   }
 
-  .regrow {
+  .footer-actions {
     right: auto;
     left: 24px;
+    align-items: flex-start;
   }
 }
 
@@ -122,7 +127,7 @@ a:focus-visible {
     padding-inline: 16px;
   }
 
-  .regrow {
+  .footer-actions {
     left: 16px;
   }
 }

@@ -19,12 +19,35 @@ export const SECTION_STATES = [
   'skills',
   'oss',
   'learning',
+  'github',
   'footer',
 ] as const;
 export type SectionState = (typeof SECTION_STATES)[number];
 
-export const PROPS = ['flag', 'laptop', 'cubes', 'sign', 'book', 'can'] as const;
+export const PROPS = ['flag', 'laptop', 'cubes', 'sign', 'book', 'can', 'chart'] as const;
 export type PropId = (typeof PROPS)[number];
+
+/** Hats Pebble can wear (pebble-hats.ts). Only the visitor card puts one on. */
+export const HATS = [
+  'beanie',
+  'cap',
+  'crown',
+  'wizard',
+  'tophat',
+  'party',
+  'halo',
+  'gradcap',
+  'chef',
+  'viking',
+  'headphones',
+  'flowers',
+  'bow',
+] as const;
+export type HatId = (typeof HATS)[number];
+
+/** Small things beside Pebble on the visitor card (pebble-trinkets.ts). Never on the companion. */
+export const TRINKETS = ['balloon', 'duck', 'mug', 'cactus'] as const;
+export type TrinketId = (typeof TRINKETS)[number];
 
 // --- Palette -----------------------------------------------------------------------------------
 
@@ -46,9 +69,32 @@ export const COMPANION_PALETTE = [
   '#d8c9a4', // 12 paper
   '#8b6b52', // 13 bark
   '#5e4838', // 14 bark in shadow: the far half and the spine of the book's cover
+  // The hats of the visitor card (pebble-hats.ts). The companion itself never wears one.
+  '#c9ac66', // 15 gold: the crown, the halo, the stars on the wizard hat
+  '#9a8047', // 16 gold in shadow
+  '#9e3530', // 17 red in shadow: the beanie, the party hat
+  '#3d4a75', // 18 night: the wizard hat, the top hat
+  '#283152', // 19 night in shadow
+  // The contribution squares of `github`, with the leaf's two greens between them: moss, leaf
+  // shadow, leaf, mint are GitHub's four levels, darkest to brightest.
+  '#4e8356', // 20 moss
+  '#b7dcbb', // 21 mint
 ] as const;
 
-export const EXTRA_INK = { red: 10, white: 11, paper: 12, bark: 13, barkShade: 14 } as const;
+export const EXTRA_INK = {
+  red: 10,
+  white: 11,
+  paper: 12,
+  bark: 13,
+  barkShade: 14,
+  gold: 15,
+  goldShade: 16,
+  redShade: 17,
+  night: 18,
+  nightShade: 19,
+  moss: 20,
+  mint: 21,
+} as const;
 
 // --- Frame -------------------------------------------------------------------------------------
 
@@ -100,6 +146,12 @@ export interface HeldPose {
   low: number;
   /** Crying: seconds into the tear loop (companion-mood.ts). Unset or negative for none. */
   tears?: number;
+  /** A hat on the crown; the leaf grows out of its top. Unset for none (the companion). */
+  hat?: HatId | null;
+  /** A trinket beside Pebble; a balloon's string runs to the leaf. Unset for none (the companion). */
+  trinket?: TrinketId | null;
+  /** GitHub poke: the light running along the chart, 0 to 1. Unset or negative for none. */
+  streak?: number;
 }
 
 export interface CompanionPose extends PebblePose {
@@ -173,6 +225,119 @@ function laptopDown(from: CompanionPose, w: number, length: number): CompanionPo
   pose.leafAngle = from.leafAngle;
   applyLaptopLow(pose, Math.max(from.held.low, k));
   return pose;
+}
+
+// --- GitHub: the little contribution chart ------------------------------------------------------
+
+/**
+ * The chart Pebble keeps in `github`: four weeks (columns, oldest first) of three days (rows, top
+ * to bottom), each day a level from 0 (no contributions) to 4, as on the page. Pebble fills the
+ * newest column day by day, one tap of the leaf per level, then the weeks move one column to the
+ * left and an empty week comes in. The weeks it fills are the ones it shows, so the loop has no
+ * seam.
+ */
+export const STREAK_WEEKS: readonly (readonly number[])[] = [
+  [2, 4, 1],
+  [0, 3, 2],
+  [3, 1, 4],
+  [1, 2, 0],
+];
+export const STREAK_DAYS = 3;
+/** Seconds for one tap of the leaf, and when in it the leaf hits the square (0 to 1). */
+export const STREAK_TAP = 0.72;
+export const STREAK_HIT = 0.56;
+/** Seconds the leaf hovers over a day without contributions, and the weeks take to move along. */
+const STREAK_REST = 0.6;
+const STREAK_SHIFT = 0.8;
+/** The leaf over each row: angle and scale, so that its tip lands on the newest square. */
+const STREAK_LEAF: readonly (readonly [number, number])[] = [
+  [0.27, 1.46],
+  [-0.12, 1.42],
+  [-0.46, 1.57],
+];
+const STREAK_HOVER = 0.16;
+
+interface StreakStep {
+  start: number;
+  length: number;
+  week: number;
+  /** The day it is about; STREAK_DAYS while the weeks move along. */
+  day: number;
+  /** The level of that day once the step is done. */
+  level: number;
+  tap: boolean;
+}
+
+const STREAK_STEPS: readonly StreakStep[] = (() => {
+  const steps: StreakStep[] = [];
+  let start = 0;
+  const add = (length: number, week: number, day: number, level: number, tap: boolean) => {
+    steps.push({ start, length, week, day, level, tap });
+    start += length;
+  };
+  STREAK_WEEKS.forEach((levels, week) => {
+    levels.forEach((level, day) => {
+      if (level === 0) add(STREAK_REST, week, day, 0, false);
+      for (let k = 1; k <= level; k++) add(STREAK_TAP, week, day, k, true);
+    });
+    add(STREAK_SHIFT, week, STREAK_DAYS, 0, false);
+  });
+  return steps;
+})();
+const STREAK_LOOP = STREAK_STEPS.reduce((sum, step) => sum + step.length, 0);
+
+/** Where the chart and the leaf are, `t` seconds into the loop. */
+export interface StreakFrame {
+  /** The week being filled (an index into STREAK_WEEKS): the right-most column. */
+  week: number;
+  /** The day being filled, or STREAK_DAYS while the weeks move along. */
+  day: number;
+  /** The level of that day right now. */
+  level: number;
+  /** Progress through a tap of the leaf, 0 to 1, or -1 while it only hovers. */
+  tap: number;
+  /** Seconds since the leaf hit the square of `day` in this tap, or -1 before that. */
+  hit: number;
+  /** Progress of the weeks moving one column to the left, 0 to 1, or -1. */
+  shift: number;
+  /** The row the leaf comes from, the one it goes to, and how far it got (0 to 1). */
+  fromRow: number;
+  toRow: number;
+  aim: number;
+}
+
+export function streakAt(t: number): StreakFrame {
+  const u = wrap(t, STREAK_LOOP);
+  let i = 0;
+  while (i < STREAK_STEPS.length - 1 && u >= STREAK_STEPS[i + 1].start) i++;
+  const step = STREAK_STEPS[i];
+  const before = STREAK_STEPS[(i + STREAK_STEPS.length - 1) % STREAK_STEPS.length];
+  const p = clamp01((u - step.start) / step.length);
+  const row = (s: StreakStep) => (s.day === STREAK_DAYS ? 0 : s.day);
+  const struck = step.tap && p >= STREAK_HIT;
+  return {
+    week: step.week,
+    day: step.day,
+    level: step.tap && !struck ? step.level - 1 : step.level,
+    tap: step.tap ? p : -1,
+    hit: struck ? (p - STREAK_HIT) * step.length : -1,
+    shift: step.day === STREAK_DAYS ? p : -1,
+    fromRow: row(before),
+    toRow: row(step),
+    aim: ease(step.tap ? span(p, 0, 0.4) : p),
+  };
+}
+
+/** The leaf over the chart: how far above the square, by the progress of a tap. */
+function streakLift(s: StreakFrame): number {
+  if (s.shift >= 0) return STREAK_HOVER + 0.12 * Math.sin(Math.PI * s.shift);
+  if (s.tap < 0) return STREAK_HOVER;
+  const p = s.tap;
+  // Up, then a quick strike onto the square, a moment on it, and back to hovering.
+  if (p < 0.4) return lerp(STREAK_HOVER, 0.42, ease(p / 0.4));
+  if (p < STREAK_HIT) return lerp(0.42, -0.03, span(p, 0.4, STREAK_HIT) ** 2);
+  if (p < 0.68) return -0.03;
+  return lerp(-0.03, STREAK_HOVER, ease(span(p, 0.68, 1)));
 }
 
 export const SECTIONS: Record<SectionState, SectionDef> = {
@@ -256,6 +421,32 @@ export const SECTIONS: Record<SectionState, SectionDef> = {
     },
   },
 
+  // A little 3D contribution chart floats at the left. The leaf taps the newest square, one shade
+  // of green per tap, day by day; when the week is full the columns move along.
+  github: {
+    prop: 'chart',
+    eyes: 'open',
+    leafPose: {
+      angle: STREAK_LEAF[0][0] + STREAK_HOVER,
+      spin: Math.PI,
+      twist: 0,
+      scale: STREAK_LEAF[0][1],
+    },
+    idleClip: (pose, t) => {
+      const s = streakAt(t);
+      const [fromAngle, fromScale] = STREAK_LEAF[s.fromRow];
+      const [toAngle, toScale] = STREAK_LEAF[s.toRow];
+      pose.leafAngle = lerp(fromAngle, toAngle, s.aim) + streakLift(s);
+      pose.leafScale = lerp(fromScale, toScale, s.aim);
+      // A little nod into each tap.
+      if (s.hit >= 0) pose.stretch *= 1 - 0.02 * Math.max(0, 1 - s.hit / 0.18);
+      const row = lerp(s.fromRow, s.toRow, s.aim);
+      pose.yaw = -0.15;
+      pose.held.look = 0.35;
+      pose.held.gaze = [-0.4, lerp(-0.1, 0.25, row / (STREAK_DAYS - 1))];
+    },
+  },
+
   // A watering can floats at the left and pours towards the page. The leaf points at it.
   footer: {
     prop: 'can',
@@ -318,6 +509,7 @@ export const SECTION_STILL: Record<SectionState, number> = {
   skills: 0.275,
   oss: 0.65,
   learning: 2.0,
+  github: 19.3,
   footer: 1.0,
 };
 
@@ -439,6 +631,28 @@ export const REACTIONS: Record<SectionState, Reaction> = {
         pose.sparkle = span(w, 1.2, 1.8);
         hop(pose, w, 1.25, 0.4, 0.12);
       }
+    },
+  },
+
+  // A light runs along the chart from the oldest week to the newest, every square flashing up
+  // to the brightest green: a streak. Pebble follows it and hops.
+  github: {
+    length: 1.7,
+    // The chart and the taps run on the same clock: keep it at 1, so they stay together.
+    speed: 1,
+    apply: (pose, w) => {
+      squash(pose, w);
+      const k = envelope(w, 1.7);
+      pose.leafAngle = lerp(pose.leafAngle, 0.75 + 0.3 * Math.sin(w * TAU * 1.6), k);
+      pose.leafScale = lerp(pose.leafScale, 1.2, k);
+      const run = span(w, 0.1, 1.15);
+      pose.held.streak = run;
+      pose.held.gaze = [lerp(-0.6, 0, ease(run)), -0.1];
+      if (w > 0.95) {
+        pose.eyes = 'happy';
+        hop(pose, w, 0.95, 0.45, 0.16);
+      }
+      pose.sparkle = span(w, 1.0, 1.7);
     },
   },
 

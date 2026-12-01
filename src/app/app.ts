@@ -5,9 +5,10 @@ import { Footer } from './layout/footer/footer';
 import { Header } from './layout/header/header';
 import { PebbleCompanionHost } from './layout/pebble-companion/pebble-companion';
 import { PebbleSpeech } from './layout/pebble-speech/pebble-speech';
+import { VisitorCard } from './layout/visitor-card/visitor-card';
 
 @Component({
-  imports: [DevBar, Header, RouterOutlet, Footer, PebbleCompanionHost, PebbleSpeech],
+  imports: [DevBar, Header, RouterOutlet, Footer, PebbleCompanionHost, PebbleSpeech, VisitorCard],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',

@@ -136,8 +136,8 @@ export class Header {
 
   // TODO: real addresses (same placeholders as the footer).
   protected readonly socials: Social[] = [
-    { label: 'GitHub', href: 'https://github.com/', icon: 'github' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/', icon: 'linkedin' },
-    { label: 'Email', href: 'mailto:hello@example.com', icon: 'mail' },
+    { label: 'GitHub', href: 'https://github.com/ahmojo', icon: 'github' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ahmet-faruk-ilhan/', icon: 'linkedin' },
+    { label: 'Email', href: 'mailto:ahmetfarukilhan@proton.me', icon: 'mail' },
   ];
 }

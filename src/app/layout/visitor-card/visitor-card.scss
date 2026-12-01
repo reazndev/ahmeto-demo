@@ -1,0 +1,219 @@
+// Centred modal using the exact same <dialog> + pixel-face card shell as FeedbackPopup.
+@use '../../../styles/pixel-ui' as ui;
+
+$cell: var(--px-cell);
+$px: var(--px-ui);
+
+:host {
+  display: inline-block;
+}
+
+// Floating: bottom-left of the window, in the margin outside the column. Needs a margin wide
+// enough for the peek (160px + insets), so it only shows on wide windows; narrow ones use the
+// footer's copy instead.
+$dock-min: 1232px;
+
+:host(.floating) {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  // Above the page and the companion; dialogs and toasts sit in the top layer anyway.
+  z-index: 30;
+
+  @media (max-width: #{$dock-min - 1px}) {
+    display: none;
+  }
+}
+
+:host(:not(.floating)) {
+  @media (min-width: $dock-min) {
+    display: none;
+  }
+}
+
+.dock {
+  position: relative;
+  display: inline-flex;
+}
+
+.trigger {
+  // Sits in front of the peek, so the card looks tucked in behind it.
+  z-index: 1;
+}
+
+// The peek: a window above the button that shows the top of a small copy of the card. The
+// card's lower half is cut off at the button's top edge; hover slides it up a little.
+.peek {
+  position: absolute;
+  left: calc(#{$cell} * 2);
+  bottom: calc(100% - #{$px});
+  width: 160px;
+  height: 64px;
+  overflow: hidden;
+  cursor: pointer;
+
+  canvas {
+    display: block;
+    width: 160px;
+    height: 90px;
+    transform: translateY(calc(#{$cell} * 4));
+    transition: transform 180ms steps(3, end);
+  }
+}
+
+.dock:hover .peek canvas,
+.dock:focus-within .peek canvas {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peek canvas {
+    transition: none;
+  }
+}
+
+.modal {
+  box-sizing: border-box;
+  width: min(calc(#{$cell} * 140), calc(100vw - #{$cell} * 8));
+  max-width: none;
+  max-height: calc(100dvh - #{$cell} * 8);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  overflow: visible;
+  filter: drop-shadow(0 calc(#{$px} * 2) 0 color-mix(in oklab, var(--bg) 70%, black));
+
+  &[open] {
+    animation: modal-in 150ms steps(3, end) both;
+  }
+
+  &::backdrop {
+    background: color-mix(in oklab, var(--bg, #101012) 80%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[open] {
+      animation: none;
+    }
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(#{$px} * 4));
+  }
+}
+
+.card {
+  --face: var(--surface);
+  --hl: color-mix(in oklch, var(--surface) 55%, var(--muted));
+  --shade: color-mix(in oklch, var(--surface) 45%, var(--bg));
+  --shade-soft: color-mix(in oklch, var(--surface) 75%, var(--bg));
+  --sheen: color-mix(in oklch, var(--surface) 80%, var(--muted));
+  @include ui.pixel-face;
+
+  box-sizing: border-box;
+  max-height: calc(100dvh - #{$cell} * 8);
+  overflow-y: auto;
+  padding: calc(#{$cell} * 6) calc(#{$cell} * 6) calc(#{$cell} * 6 + #{$px} * 2);
+  font-size: 13px;
+  line-height: calc(#{$cell} * 5);
+
+  h2 {
+    margin: 0 calc(#{$cell} * 6) calc(#{$cell} * 5) 0;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: calc(#{$cell} * 7);
+  }
+}
+
+.typed {
+  display: inline-block;
+  animation: type-in 320ms steps(14, end) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes type-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.close {
+  position: absolute;
+  top: calc(#{$cell} * 4);
+  right: calc(#{$cell} * 4);
+  width: calc(#{$cell} * 6);
+  height: calc(#{$cell} * 6);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--ink-dim);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--ink);
+  }
+
+  &:focus-visible {
+    outline: #{$px} solid var(--acc);
+  }
+}
+
+// The card is drawn at exactly 2x this box (1024x576 for 512x288), so every grid dot lands on
+// whole device pixels. The box is 128x72 cells; on narrower screens it scales down to fit.
+.stage {
+  width: 100%;
+}
+
+.card-frame {
+  width: min(100%, calc(#{$cell} * 128));
+  aspect-ratio: 16 / 9;
+  margin-inline: auto;
+  transition: filter 200ms;
+
+  &.is-rolling {
+    filter: brightness(1.06);
+  }
+}
+
+.card-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: calc(#{$cell} * 2);
+  margin-top: calc(#{$cell} * 5);
+
+  // Neutral action keys sink into the surface card, matching FeedbackPopup's modal buttons.
+  .px-btn:not(.px-btn--accent) {
+    --face: var(--bg);
+    --hl: var(--line);
+    --shade: color-mix(in oklab, var(--bg) 60%, black);
+    --shade-soft: color-mix(in oklab, var(--bg) 80%, black);
+    --sheen: color-mix(in oklab, var(--bg) 75%, var(--line));
+    --text: var(--ink-dim);
+
+    &:hover {
+      --text: var(--ink);
+    }
+  }
+}

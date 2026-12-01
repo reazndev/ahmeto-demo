@@ -118,6 +118,7 @@ export class PebbleCompanionHost {
       ['.skills', { state: 'skills' }],
       ['.open-source', { state: 'oss' }],
       ['.learning', { state: 'learning' }],
+      ['app-github-activity', { state: 'github' }],
       // The watering can pours towards the bonsai, so here Pebble lines up with the tree.
       ['app-footer', { state: 'footer', anchor: this.find('app-footer app-pixel-canvas') }],
     ];

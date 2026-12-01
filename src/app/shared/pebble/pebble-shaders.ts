@@ -6,6 +6,8 @@
 //      between tones with a 4x4 Bayer matrix (only inside the gradients, so flat areas stay
 //      flat), makes alpha binary and lays the hand-pixelled overlay (the eyes) on top.
 
+import { COMPANION_PALETTE } from './companion-pose';
+
 export const MATERIAL = { body: 0, leaf: 1, shadow: 2, ink: 3 } as const;
 
 const id = (material: number) => `${(material / 255).toFixed(6)}`;
@@ -108,7 +110,7 @@ export const POST_FRAGMENT = /* glsl */ `
   uniform sampler2D tScene;   // pass 1: r = shade, g = material, a = coverage
   uniform sampler2D tOverlay; // palette index + 1 per art-pixel, row 0 at the top
   uniform int uGrid;
-  uniform vec3 uPalette[15];  // Pebble's ten colours, then the five of the props
+  uniform vec3 uPalette[${COMPANION_PALETTE.length}]; // Pebble's ten colours, then the props' and hats'
   uniform float uSpread;      // how many tone steps the dither reaches across in the shadows
 
   const float BAYER[16] = float[16](

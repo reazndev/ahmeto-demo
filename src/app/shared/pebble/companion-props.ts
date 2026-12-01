@@ -25,7 +25,10 @@ import {
   JUGGLE_BEAT,
   PAGE_EVERY,
   PAGE_TURN,
+  STREAK_DAYS,
+  STREAK_WEEKS,
   WAVE_LENGTH,
+  streakAt,
 } from './companion-pose';
 import { INK_FRAGMENT, PROP_VERTEX, TONE_FRAGMENT } from './companion-shaders';
 import { INK, PebbleFrame, PebblePose } from './pebble-pose';
@@ -81,6 +84,20 @@ const CUBE_TURN = 0.5;
 const SIGN = 0.34;
 const FLAG = 0.24;
 const GLYPHS: readonly MarkKind[] = ['braces', 'prompt', 'hash'];
+// The contribution chart: the newest square of the top row sits at CHART_AT, the older weeks to
+// its left. A little behind the body's middle, so the tip of the leaf lands on the squares.
+const CHART_AT = new Vector3(-0.47, 1.17, -0.2);
+const TILE = 0.12;
+const TILE_PITCH = 0.155;
+const WEEKS = STREAK_WEEKS.length;
+/** Palette indices of a square by level: front, top, sides. GitHub's empty grey, then four greens. */
+const TILE_INKS: readonly (readonly [number, number, number])[] = [
+  [INK.shadow, INK.midShadow, 1],
+  [EXTRA_INK.moss, INK.leafShadow, INK.darkest],
+  [INK.leafShadow, INK.leaf, EXTRA_INK.moss],
+  [INK.leaf, EXTRA_INK.mint, INK.leafShadow],
+  [EXTRA_INK.mint, EXTRA_INK.mint, INK.leaf],
+];
 
 export class CompanionProps {
   /** A small light a prop gives off this frame (the laptop screen), in world space. */
@@ -112,6 +129,11 @@ export class CompanionProps {
   private readonly spoutAt = new Object3D();
   private readonly thin: Mesh[] = [];
   private readonly bonsai = new Group();
+
+  private readonly chart = new Group();
+  /** WEEKS + 1 columns of STREAK_DAYS squares: the extra week comes in while the others move along. */
+  private readonly tiles: Mesh[] = [];
+  private readonly tileInks: ShaderMaterial[];
 
   private readonly tuck = new Vector3();
   private readonly anchor = new Vector3();
@@ -263,7 +285,17 @@ export class CompanionProps {
     }
     this.bonsai.position.copy(BONSAI_AT);
 
-    stage.scene.add(this.flag, this.laptop, this.sign, this.book, this.can, this.bonsai);
+    // --- Chart: GitHub's contribution squares as little blocks, turned a little towards Pebble. ---
+    const tile = this.keep(new BoxGeometry(TILE, TILE, 0.06));
+    this.tileInks = TILE_INKS.map((faces) => this.ink({ faces }));
+    for (let i = 0; i < (WEEKS + 1) * STREAK_DAYS; i++) {
+      const mesh = new Mesh(tile, this.tileInks[0]);
+      this.tiles.push(mesh);
+      this.chart.add(mesh);
+    }
+    this.chart.rotation.set(0.25, 0.4, 0);
+
+    stage.scene.add(this.flag, this.laptop, this.sign, this.book, this.can, this.bonsai, this.chart);
     for (const cube of this.cubes) stage.scene.add(cube.mesh);
     this.hide();
   }
@@ -377,6 +409,12 @@ export class CompanionProps {
         }
         break;
       }
+
+      case 'chart': {
+        this.place(this.chart, this.anchor.copy(CHART_AT).setY(CHART_AT.y + bob * 0.5), held, 0);
+        this.poseChart(t, held.streak ?? -1);
+        break;
+      }
     }
 
     return this.marks;
@@ -389,6 +427,7 @@ export class CompanionProps {
     this.book.visible = false;
     this.can.visible = false;
     this.bonsai.visible = false;
+    this.chart.visible = false;
     for (const cube of this.cubes) cube.mesh.visible = false;
   }
 
@@ -420,6 +459,53 @@ export class CompanionProps {
       px,
       t,
     });
+  }
+
+  /**
+   * The squares of the chart, `t` seconds into its loop. `streak` is the poke's light running
+   * along it (0 to 1), or negative.
+   */
+  private poseChart(t: number, streak: number): void {
+    const s = streakAt(t);
+    const slide = s.shift >= 0 ? ease(s.shift) : 0;
+    this.tiles.forEach((mesh, i) => {
+      // Column 0 is the oldest week, WEEKS - 1 the one being filled, WEEKS the next one.
+      const column = Math.floor(i / STREAK_DAYS);
+      const day = i % STREAK_DAYS;
+      const week = STREAK_WEEKS[(s.week - (WEEKS - 1) + column + WEEKS) % WEEKS];
+      let level =
+        column < WEEKS - 1
+          ? week[day]
+          : column === WEEKS
+            ? 0
+            : day < s.day
+              ? week[day]
+              : day === s.day
+                ? s.level
+                : 0;
+      // While the weeks move along, the oldest shrinks away and the next one grows in.
+      let size = column === 0 ? 1 - slide : column === WEEKS ? slide : 1;
+      let lift = 0;
+      // The square the leaf just hit dips in and comes back a size up.
+      if (column === WEEKS - 1 && day === s.day && s.hit >= 0) {
+        const k = Math.min(1, s.hit / 0.28);
+        lift = -0.035 * Math.sin(Math.PI * k);
+        size *= 1 + 0.2 * Math.sin(Math.PI * k);
+      }
+      // The poke: a light runs from the oldest week to the newest, lifting each square.
+      if (streak >= 0 && column < WEEKS) {
+        const peak = 0.12 + (column / (WEEKS - 1)) * 0.76;
+        const f = Math.max(0, 1 - Math.abs(streak - peak) / 0.2);
+        if (f > 0.3) level = 4;
+        lift += 0.05 * f;
+        size *= 1 + 0.12 * f;
+      }
+      mesh.visible = size > 0.02;
+      mesh.position.set((column - (WEEKS - 1) - slide) * TILE_PITCH, -day * TILE_PITCH + lift * 0.4, lift);
+      mesh.scale.setScalar(Math.max(size, 1e-4));
+      mesh.material = this.tileInks[level];
+    });
+    this.chart.updateMatrixWorld(true);
   }
 
   /** The cloth of the flag: a wave that runs away from the stick. */
