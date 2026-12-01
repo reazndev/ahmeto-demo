@@ -8,6 +8,9 @@
   <link rel="icon" type="image/svg+xml" href="pebble-logo.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <!-- Fetch the font alongside the app bundle, not only once text renders: the page-load
+       transition waits for it (see PixelAssembly). -->
+  <link rel="preload" href="/fonts/paper-mono/PaperMono-Variable.ttf" as="font" type="font/ttf" crossorigin>
 </head>
 <body>
   <app-root></app-root>

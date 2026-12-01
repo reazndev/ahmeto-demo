@@ -35,18 +35,25 @@ interface Scroll {
 const BLOCK = 2;
 /** ...unless that makes too many to move smoothly; then they're twice as coarse. */
 const MAX_PARTICLES = 120_000;
-/** Never wait longer than this many frames for fonts, icons and canvases to be ready. */
-const MAX_WAIT_FRAMES = 60;
-/** The most the animation clock moves per drawn frame (seconds). */
-const MAX_STEP = 1 / 30;
+/** Never wait longer than this many frames for icons and canvases to be ready... */
+const MAX_WAIT_FRAMES = 30;
+/** ...or this many milliseconds for fonts (it's preloaded in index.html, so normally far less). */
+const MAX_FONT_WAIT = 250;
+/**
+ * The most the animation clock moves per drawn frame (seconds). Only there to swallow the hitch
+ * right after sampling: set much lower, slow frames (many pixels) put the whole thing in slow
+ * motion and the centre cluster seems to hang.
+ */
+const MAX_STEP = 1 / 20;
 
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
  * Page-load and page-switch transition, built from pixels: everything visible (text, pixel-UI
  * keys, icons, dotted borders, pixel canvases) is sampled into pixels that fly into place.
  *
- * - First load: the pixels dissolve in as a cluster in the middle of the viewport, then fly out.
+ * - First load: the pixels start as a cluster in the middle of the viewport and fly out right away.
  * - Page switch: the old page is sampled just before it goes (NavigationStart), and its pixels
  *   rearrange themselves into the new page (see morph.ts).
  *
@@ -133,7 +140,7 @@ export class PixelAssembly {
     if (origins?.length) this.still(origins);
     else this.overlay.hide();
 
-    await this.document.fonts?.ready;
+    await this.fontsReady();
     for (let frame = 0; frame < MAX_WAIT_FRAMES; frame++) {
       await nextFrame();
       if (run !== this.run) return;
@@ -141,7 +148,7 @@ export class PixelAssembly {
       if (frame >= 1 && this.holds === 0) break;
     }
     // Again: the new route's text may only have started loading its font once it rendered.
-    await this.document.fonts?.ready;
+    await this.fontsReady();
     if (run !== this.run) return;
 
     const root = this.document.querySelector(`[data-assembly-scope="${scope}"]`);
@@ -365,6 +372,13 @@ export class PixelAssembly {
 
   private liveIn(root: Element, view: View): LiveSource[] {
     return [...this.live].filter((s) => root.contains(s.canvas) && this.onScreen(s.canvas, view));
+  }
+
+  /** Fonts loaded, or MAX_FONT_WAIT passed: a slow font shouldn't keep the page blank. */
+  private fontsReady(): Promise<unknown> {
+    const fonts = this.document.fonts;
+    if (!fonts || fonts.status === 'loaded') return Promise.resolve();
+    return Promise.race([fonts.ready, delay(MAX_FONT_WAIT)]);
   }
 
   private motionAllowed(): boolean {

@@ -1,14 +1,10 @@
 import { Rng } from '@shared/pixel';
 
-/** Pixels dissolve in at the centre over this long... */
-export const APPEAR = 0.12;
-/** ...all of them sit there for this long... */
-const HOLD = 0.03;
-/** ...then leave over this window (the far ones last)... */
-const SPREAD = 0.12;
+/** Pixels start in a centre cluster and leave it right away, over this window (far ones last)... */
+const SPREAD = 0.1;
 /** ...each taking this long to reach its place. */
-const TRAVEL = 0.26;
-export const TOTAL = APPEAR + HOLD + SPREAD + TRAVEL;
+const TRAVEL = 0.22;
+export const TOTAL = SPREAD + TRAVEL;
 /** On a page switch pixels are already on screen: they just leave over this window... */
 const MORPH_SPREAD = 0.08;
 /** ...and take this long, so a switch is quicker than a first load. */
@@ -31,10 +27,11 @@ export interface View {
 }
 
 /**
- * Starts gently, arrives at full speed: 2t² - t³ (slope 0 at the start, 1 at the end). An ease-out
+ * Leaves at half speed, arrives at full speed: t/2 + t² - t³/2 (slope 0.5 at the start, 1 at the
+ * end). Starting from a standstill makes the cluster look stuck before it bursts; an ease-out
  * would crawl through the last few cells, which reads as the page hanging before it's done.
  */
-const easeIn = (t: number) => t * t * (2 - t);
+const easeIn = (t: number) => t * (0.5 + t - 0.5 * t * t);
 
 /**
  * Where each pixel starts (viewport coordinates) and when it appears and leaves. Indexed like
@@ -55,7 +52,7 @@ export class Timetable {
     this.bend = new Float32Array(n);
   }
 
-  /** First load: pixel i dissolves in at the centre, then flies to (tx, ty). */
+  /** First load: pixel i starts in the centre cluster and flies to (tx, ty). */
   plan(i: number, rng: Rng, tx: number, ty: number, view: View): void {
     // Gaussian cluster (Box-Muller), so it reads as a dense core with a soft edge.
     const radius =
@@ -63,11 +60,11 @@ export class Timetable {
     const angle = rng() * Math.PI * 2;
     this.sx[i] = view.width / 2 + Math.cos(angle) * radius;
     this.sy[i] = view.height / 2 + Math.sin(angle) * radius;
-    this.appear[i] = rng() * APPEAR;
+    this.appear[i] = 0;
     // Pixels headed far away leave last, so the page unfolds from the centre outwards.
     const reach = Math.hypot(view.width, view.height) / 2;
     const far = Math.min(1, Math.hypot(tx - view.width / 2, ty - view.height / 2) / reach);
-    this.depart[i] = APPEAR + HOLD + (0.6 * far + 0.4 * rng()) * SPREAD;
+    this.depart[i] = (0.6 * far + 0.4 * rng()) * SPREAD;
     this.bend[i] = randomBend(rng);
   }
 
