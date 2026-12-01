@@ -27,7 +27,7 @@ export const LEGAL_NOTICE: Localized<LegalDocument> = {
       {
         heading: 'Datenschutz',
         paragraphs: [
-          'Informationen zur Verarbeitung personenbezogener Daten stehen in der <a href="/privacy">Datenschutzerklärung</a>.',
+          'Informationen zur Verarbeitung personenbezogener Daten stehen in der <a href="privacy">Datenschutzerklärung</a>.',
         ],
       },
     ],
@@ -55,7 +55,7 @@ export const LEGAL_NOTICE: Localized<LegalDocument> = {
       {
         heading: 'Privacy',
         paragraphs: [
-          'Information about the processing of personal data is available in the <a href="/privacy">privacy policy</a>.',
+          'Information about the processing of personal data is available in the <a href="privacy">privacy policy</a>.',
         ],
       },
     ],
