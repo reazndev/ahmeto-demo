@@ -10,7 +10,19 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <!-- Fetch the font alongside the app bundle, not only once text renders: the page-load
        transition waits for it (see PixelAssembly). -->
-  <link rel="preload" href="/fonts/paper-mono/PaperMono-Variable.ttf" as="font" type="font/ttf" crossorigin>
+  <!-- Font URLs are relative (no leading slash) so they resolve against <base href>: the site is
+       deployed under /ahmeto-demo/ on GitHub Pages. That's also why @font-face lives here and not
+       in SCSS, where the build would try to resolve a relative url() itself. -->
+  <link rel="preload" href="fonts/paper-mono/PaperMono-Variable.ttf" as="font" type="font/ttf" crossorigin>
+  <style>
+    /* Paper Mono: self-hosted from github.com/paper-design/paper-mono (OFL, see public/fonts/paper-mono). */
+    @font-face {
+      font-family: 'Paper Mono';
+      src: url('fonts/paper-mono/PaperMono-Variable.ttf') format('truetype');
+      font-weight: 100 800;
+      font-display: swap;
+    }
+  </style>
 </head>
 <body>
   <app-root></app-root>
