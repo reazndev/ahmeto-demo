@@ -24,7 +24,7 @@ const STEP = 0.012;
  * GitHub contribution calendar on the page grid: Monday-first rows, one column per week,
  * newest week on the right. Only as many weeks as fit are shown.
  *
- * Empty days are dim dots; the greens light up in a diagonal sweep the first time the grid is
+ * Days with no contributions are not drawn at all; the greens light up in a diagonal sweep the first time the grid is
  * on screen. Each 2×2 block is shown as one solid square (the component masks the canvas per
  * day instead of per cell).
  */
@@ -66,7 +66,7 @@ export class ContributionsScene implements PixelScene {
     const day = Math.floor((y - MARGIN + 0.5) / PITCH);
     if (week < 0 || week >= this.visible || day < 0 || day > 6) return null;
     const data = this.weeks[this.first + week]?.[day];
-    return data ? { week, day, data } : null;
+    return data && data.count > 0 ? { week, day, data } : null;
   }
 
   resize(cols: number, rows: number): void {
@@ -105,7 +105,8 @@ export class ContributionsScene implements PixelScene {
     for (let w = 0; w < this.visible; w++) {
       for (let d = 0; d < 7; d++) {
         const day = placeholder ? null : this.weeks[this.first + w][d];
-        if (!placeholder && !day) continue;
+        // Days with no activity are left out entirely (no dot, no hover).
+        if (!placeholder && (!day || day.count === 0)) continue;
         const lit = this.done || this.time >= (w + d) * STEP;
         const color = day && lit ? LEVELS[Math.min(4, day.level)] : EMPTY;
         const x = MARGIN + w * PITCH;
