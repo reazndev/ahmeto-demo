@@ -6,6 +6,8 @@ $px: var(--px-ui);
 
 :host {
   display: block;
+  // Days with no contributions: a see-through tint instead of a solid gray square.
+  --contrib-empty: color-mix(in srgb, var(--line) 35%, transparent);
 }
 
 .github {
