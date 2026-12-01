@@ -171,6 +171,8 @@ function tryGenerate(
           outOfBounds = true;
           continue;
         }
+        // The pot is in front of the trunk: wood stops at the rim, so the root flare sits in it.
+        if (y >= potTop) continue;
         const i = y * cols + x;
         if (t >= barkTime[i]) continue;
         // Light from the top-left: the side facing right of the growth direction is in shadow.
