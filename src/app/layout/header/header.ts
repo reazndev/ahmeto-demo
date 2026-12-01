@@ -62,7 +62,7 @@ interface Social {
   template: `
     <header>
       <a class="brand" routerLink="/"
-        ><img class="logo" src="pebble-logo.svg" alt="" width="24" height="24" />ahmet</a
+        ><img class="logo" src="pebble-logo.svg" alt="" width="36" height="36" />ahmet</a
       >
 
       <nav class="keys" [attr.aria-label]="label.nav | tr">

@@ -46,11 +46,11 @@ header {
   white-space: nowrap;
 }
 
-// Pebble, the logo: a 24x24 pixel grid shown at exactly 1 CSS px per art-pixel, so it stays crisp.
+// Pebble, the logo: a 24x24 pixel grid at 1.5 CSS px per art-pixel (crispEdges keeps it sharp).
 .logo {
   display: block;
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
   image-rendering: pixelated;
 }
 
