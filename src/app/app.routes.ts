@@ -6,7 +6,7 @@ import { Privacy } from '@pages/privacy/privacy';
 import { Projects } from '@pages/projects/projects';
 
 export const routes: Routes = [
-  { path: '', component: Home, data: { title: { en: 'Home', de: 'Start' } } },
+  { path: '', component: Home },
   { path: 'font-specimen', component: FontSpecimen, title: 'Font specimen' },
   { path: 'projects', component: Projects, data: { title: { en: 'Projects', de: 'Projekte' } } },
   {
