@@ -18,6 +18,7 @@ import { FeedbackPopup } from './feedback-popup/feedback-popup';
 import { GithubActivity } from './github-activity/github-activity';
 import { LearningList } from './learning-list/learning-list';
 import { SKILLS } from './skills.data';
+import { VisitorCard } from './visitor-card/visitor-card';
 
 /** School years done so far (2.3 = in the third year), assuming IMS started mid-August 2024. */
 function imsYears(start = new Date(2024, 7, 12), now = new Date()): number {
@@ -41,6 +42,7 @@ function imsYears(start = new Date(2024, 7, 12), now = new Date()): number {
     RouterLink,
     TextFx,
     Tr,
+    VisitorCard,
   ],
   styleUrl: './home.scss',
   templateUrl: './home.html',
